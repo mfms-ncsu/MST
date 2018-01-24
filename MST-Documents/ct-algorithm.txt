@@ -1,0 +1,36 @@
+Description of an (efficient) implementation of the Cheriton-Tarjan (1976) MST algorithm:
+
+let L(v) be the leftist heap containing v (any node within that heap will do)
+let S(v) be the disjoint set containing v (any vertex in the set will do)
+
+The "any node/vertex will do" comes from the fact that both structures have parent pointers
+
+A component consists of [L(v),S(v)] for some v in the component
+
+Let Q be a queue of components; Q is represented as an array in the usual way:
+    front = position to the left of first element
+    rear = position of the last element
+We allocate an array of length n for Q so there is no danger of overflow
+Positions are mod n; we start with Q[i] = [L(i%n),S(i%n)]
+A vertex i in the range [1,n-1] ends up in position i, vertex n is in position 0
+Each component also needs to know its position in Q for when it is removed
+
+WHILE |Q| > 1 DO
+    C = remove_front(Q)
+    IF C is marked DELETED (v = 0, for example) THEN CONTINUE
+    e = uv is lowest cost edge with u in C and v in C' != C
+    add e to the MST
+    IF no such edge exists THEN graph is not connected (warn and exit loop)
+    C" = C U C' (perform the appropriate operations on L and S
+    mark C' as DELETED
+    add_to_rear(Q, C")
+END DO
+
+Space = [in machine words, typically 4 bytes]
+[sets] 3 * (n + 1)
+[heap] 5 * (2m + 2)
+[components] 3 * n
+
+Still significantly more than the other algorithms; we could throw away the adjacency lists before starting the algorithms; they're not used any more, but the same can be done for Kruskal and the list of edges can be thrown away for Prim.
+ 
+$Id: ct-algorithm.txt 236 2010-08-03 14:03:21Z mfms $

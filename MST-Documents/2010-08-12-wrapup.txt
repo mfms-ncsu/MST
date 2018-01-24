@@ -1,0 +1,35 @@
+Accomplishments, selling points, and future directions for the MST project.
+
+Accomplishments (* = major selling point):
+
+* implementation of three different kinds of connected graphs
+
+* level playing field for all algorithms: permutation of edges and normalization of weights (current experiments use number of edges as weights)
+
+* demonstration of clear benefits of pairing heaps
+
+* looked at comparisons per edge as well as time per edge to get an idea of overhead
+
+- implementation of plain Boruvka
+
+- implementation of two versions of CT (round robin and smallest component first) 
+
+- memory allocation in chunks (Moret and Shapiro did this as well)
+
+- implementation of two efficient versions of Kruskal
+
+- easy to use scripts for checking algorithms against each other and for running large-scale experiments
+
+Future directions (* = high priority)
+
+* Examine data for denser graphs
+
+* implement CT using pairing heaps with dynamic deletion (delete edges immediately during merging if appropriate)
+
+* standardize graph interface and format (see src-new)
+
+* create common modules for timing and statistics (see src-new)
+
+* look into hpc shared memory cluster performance for very large graphs
+
+- improve program style (comments, procedural and data abstraction, etc.)

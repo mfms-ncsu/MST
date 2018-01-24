@@ -1,0 +1,31 @@
+Generally, CT is always the slowest.
+
+without give certain condition, we cannot know which is better between prim and kruskal.
+
+[1]. time(kruskal) / time(prim) decreases as we increase the number of edges. [in both random & geometric graphs]
+
+[2]. different seeds will not cause big difference in result. (only very few exceptions)
+
+[3]. in CT algorithm, comp/edge is an relatively constant number. It is about 1.7 in random graphs and 3.5 in geometric graphs.
+
+[4]. in prim's and kruskal's, comp/edge increases as the edge increases. However, prim's grows much more slower than kruskal's.
+
+// in theory, prim - (mlogn), kruskal - (mlogm), ct - mloglogn, where m = 8n.
+
+// growth speed:  ct < prim < kruskal.
+
+// so [3] and [4] make sense in theory too.
+
+[5]. prim's runs faster in geometric graphs than in random graphs. // big difference.
+
+[6]. for kruskal's and ct's, speed difference of geometric graphs and random graphs was not that obvious than prim's.
+
+[7]. quick sort runs better for kruskal's than heap [may due to edge-weight being not much spread].
+
+[8]. CT always require the least comp/edge. kruskal requires much  more comp/edge than the other two.
+
+[9]. in geometric graphs, prim has a prevailing advantage in running time. in random graphs, prim is faster than kruskal at the beginning.  As the graph grows, prim will become slower than kruskal.
+
+[10]. ratio between algorithms' running time as graph grows: prim/kruskal: increases, prim/ct : increases, kruskal/ct: **varied**
+
+[11]. ratio between algorithms' # of edge-comparasion as graph grows: prim/kruskal: increases, prim/ct : increases, kruskal/ct: increases.

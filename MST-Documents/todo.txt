@@ -1,0 +1,5 @@
+$Id: todo.txt 236 2010-08-03 14:03:21Z mfms $
+
+Items for future work, other than those documented with the source code:
+
+- Graphviz/OmniGraffle do a very poor job of drawing randomly generated graphs unless the edges are ordered just right; it would help to have a procedure that first applies one of our crossing minimization heuristics to obtain a better ordering for the edges based on node ordering. There is a Java program that creates a layered graph and assigns layers (I think) as part of the SAS project (or Crossings-2009) 

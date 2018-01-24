@@ -1,0 +1,50 @@
+Parallel MST algorithm experiments:
+
+Goal: Develop a collection of MST algorithms that are designed to work well in an environment that has GPU's, high-performance shared-memory blades, and multicore processors. Do experiments to measure time, energy, and the effect of space limitations and/or memory hierarchy. 
+
+Algorithms:
+
+- pure Boruvka; challenge is to remove unneeded edges
+
+- Prim/Boruvka combination; needs a master controller for Boruvka phases
+
+- Prim with Relaxed Heaps; still dominated by n lg n, so doesn't make sense for sparse graphs
+
+- Fredman-Tarjan; may just provide a way to accomplish the removal of unneeded edges or may just be a sophisticated sequential version of the Prim/Boruvka combination
+
+- Kruskal (for GPU):
+	- partition edges into groups with increasing cost
+	- maintain an array of vertex partitions
+	- as each partition passes, update vertex partition if … (not clear this will work)
+
+- Filter-Kruskal:
+	- partition edges as in Quicksort
+	- find min-span-forest going from smallest to largest partition using ordinary Kruskal with results from earlier partitions
+
+Machines (best if we have a common programming interface, e.g., CUDA):
+
+- multicore
+
+- GPU
+
+- HPC
+
+Software (CUDA, MPI, and perhaps an Intel product that's available to us)
+
+Experimental setup
+
+- read graphs
+- measure time and other performance indicators
+- scripts
+
+Immediate goals:
+
+- Using a variety of software/hardware combinations, write a simple parallel program, e.g., give each processor an array index i and have it increment A[i]; do this for simple Unix fork/join, MPI on HPC, and CUDA (or whatever) on a GPU
+
+- figure out how to get accurate runtime stats
+
+- read two papers about parallel MST algorithms
+
+- implement and test the algorithm in the Vincet et al. paper
+
+$Id: parallel-implementations.txt 299 2013-10-31 20:06:36Z mfms $

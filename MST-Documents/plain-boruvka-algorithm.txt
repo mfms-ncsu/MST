@@ -1,0 +1,49 @@
+What follows is a description of a simple implementation of Boruvka's
+algorithm. The algorithm goes through at most lg n stages. At each stage
+there is a set of components (initially each vertex is a singleton
+component). Before the next stage, each component chooses the lowest cost
+edge that leads outside it, puts that edge into the MST and merges with the
+component at the other end of the edge. If there are ties, some strategy that
+avoids cycles, such as always choosing the lowest-numbered vertex, must be
+invoked. Here's a description of a simple implementation with minimal data
+structures.
+
+    Edges = the current list of edges (initially all of them)
+    Best = an array giving the nearest neighbor (edge) to each vertex
+          (initially a fake edge with infinite cost); however, this should
+          point to the real closest edge between components
+    DSJ = A disjoint set union structure
+
+    While there is more than one component and Edges is not empty do
+          for all e = (v_1,v_2) in Edges do
+              x_1 = find(v_1)
+              x_2 = find(v_2)
+              if x_1 == x_2 then remove e from Edges
+              else 
+                   if cost(e) < cost(Best[x_1]) Best[x_1] = e
+                   if cost(e) < cost(Best[x_2]) Best[x_2] = e
+
+          for all v in V that have find(v) == v do
+              add e = Best[v] to the MST
+              union(v, w) where w is the vertex in the other component
+    end while
+
+Notes
+
+    - deletion in Edges can be done by "pulling": copying the next edge over
+      the current one; this means that the number of edges will decrease
+      during each stage
+
+    - the second for loop applies only to vertices that are roots of DSJ
+      trees; traversing all vertices is ok with respect to the time bound,
+      but there may be a better way
+
+    ** A better way to handle both of the previous items is to maintain a
+       queue of edges, reps. vertices: each time an edge/vertex is processed,
+       it is removed from the front of the queue; if it's still needed in
+       subsequent iterations, it's added to the rear, otherwise not.
+
+    - this is an approach to the textbook implementation of Boruvka suggested by
+      Problem 23-2 in Cormen et al.
+ 
+                  

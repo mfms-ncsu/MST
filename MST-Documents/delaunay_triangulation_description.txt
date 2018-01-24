@@ -1,0 +1,20 @@
+Initially B = Convex_Hull(P(input)), P = P(input) - B
+Function DT(P, B)
+
+if |P| = 0 
+
+then 
+	boundary_solve(B)
+
+else
+	x(m) = median point along x-axis
+	L = spilt boundary (set of Delaunay edges along x = xm)
+	l = points in L
+	P(left) = {p E P : p(x) < x(m), p !E l}
+	P(right) = {p E P : p(x) > x(m), p !E l}
+	T(left) = DT(P(left), intersect(B, l))
+	T(right) = DT(P(right), intersect(B, reverse(l)))
+
+Return T(left) and T(right)
+
+

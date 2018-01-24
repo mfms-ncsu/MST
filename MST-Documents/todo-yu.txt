@@ -1,0 +1,52 @@
+To do list for Yu Tang (some of these will be taken over by Tony).
+
+1. Implement graph.[ch] and write a test driver. [Done]
+
+2. Read about minimum spanning tree algorithms and data structures if necessary. [Done for Prim, Kruskal, CT]
+
+3. Run some experiments using existing algorithms and random graphs, create a spreadsheet and discuss results w/ Dr. Stallmann. [Dr. Stallmann doing the experiments while debugging code]
+
+4. Re-implement Prim's and Kruskal's algorithms using the new graph data structure. [Done, also CT]
+
+5. Repeat experiments with these two algorithms to see if there are significant changes. [Need to complete experiments with existing algorithms]
+
+6. Create a generic priority queue interface and implement different versions of it (heap, binomial, leftist, pairing). [Postpone]
+
+7. Create a version of the main program that will allow the running of a whole list of algorithms after generating a single graph. [More important for now -- avoid having to generate file and then read and run]
+
+8. Fix bug that causes programs to report file not being connected [Done]
+
+9. Read about pairing heaps and VanEmdeBoas trees but don't implement anything yet. [Starting implementation, ok]
+
+*****
+Some details:
+
+- run experiments: see below (you can do this in a separate terminal window)
+
+- copy the following files from src and src-yu using "svn cp"(rename to name in parens as indicated):
+random.c, random_graph.c, geometric.c (geometric_graph.c), nextgen.c (generate_graph.c)
+
+- rewrite random_graph and geometric graph so that they return a graph. Then generate_graph can call on the appropriate function and write the graph; other programs can use the graph directly if desired
+
+- have all programs check argc and print a usage message if the number of args is not correct; also, have them print useful messages if files cannot be opened; this applies to generate_graph and all of your programs (see examples in my code)
+
+- commit each time significant changes occur
+
+To run experiments:
+
+- Create a directory My-Experiments (or similar name) somewhere on your local drive
+
+- copy the script mstExport into it
+
+- do './mstExport .' (the dot means export to current directory); this creates a directory called MST-Experiments-xxx, where xxx is the version number
+
+- do 'make' in both source directories
+
+- now you can run the scripts edge-doubling.py and file-input-script.py to create data for runs on your machine; start with
+	<script> <type> <growth-rate> 125000 1000000 1 6 3
+using both scripts, both graph types, and all 5 growth rates:
+	linear, n_lg_lg_n, n_lg_n, n_sqrt_n, n_squared
+
+- save results in a separate directory
+
+$Id: todo-yu.txt 236 2010-08-03 14:03:21Z mfms $

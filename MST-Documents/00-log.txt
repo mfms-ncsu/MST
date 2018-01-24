@@ -1,0 +1,85 @@
+Log of discussions, etc., last item first. $Id: 00-log.txt 236 2010-08-03 14:03:21Z mfms $
+
+2010/03/24
+
+Implementations fall into three categories: algorithms, graph generators, and
+infrastructure.
+
+Algorithms
+
+    Cheriton/Tarjan with binomial heaps (appear to be at least as good as
+    leftist heaps)
+
+    Prim with 2-heaps
+    Prim with pairing heaps (lots more comparisons than 2-heaps; may need
+    looking into)
+
+    Kruskal (using edge-list representation and a priority queue of edges)
+
+    * Fredman/Willard (in the distant future)
+
+Graphs
+
+    Generic random. Connectivity guaranteed by creating a straight line that
+    includes all vertices; edges have random weights (what range of values?
+    might make a difference if range is small and there are lots of ties;
+    could favor Prim)
+
+    Geometric. Use 'infinity norm' for distance. Place each vertex randomly
+    on the x,y plane. Connect vertices if they're within distance d of each
+    other and use the distance between vertices as the edge cost. Use grid of
+    granularity d to make it easy to find "neighbors". Several ways to
+    guarantee connectivity (each of these requires some adjustments at the
+    end in the form of randomly adding or deleting edges to get the desired
+    number; d has to be chosen based on number of desired edges):
+
+         choose every new vertex so that it's guaranteed to be within d of an
+         existing vertex (need to maintain 'border' until grid is full)
+
+         find connected components at the end and add (as short as possible)
+         edges to connect components
+
+         [there was another suggestion I can't recall]
+
+    Geometric with different aspect ratios - the extreme would be a rectangle
+    of width d, or even a graph that's just a straight line
+
+    Special graphs: grids (and other regular graphs - number of neighbors the
+    same for each node); graphs with clusters
+
+    Except for random and geometric, stick with graph classes for which we
+    have some reason to hypothesize that a particular algorithm will have an
+    advantage
+
+Infrastructure
+
+    Write program(s) with lots of command-line options (use getop() or the
+    facility that handles long-form options). Could even have a single
+    program that handles everything on the command line and dispatches to the
+    right algorithm(s).
+
+    If time to construct graph is too long, consider building graph once and
+    running all desired algorithms on it (may require a command-line option
+    to add an algorithm).
+
+    Output file should encode date and revision number in file name; this may
+    be best done at the script level. Access to the revision number might be
+    tricky (might be easiest to have python execute an svn command that
+    returns the revision). Output file name can be on the command line (or an
+    option with default = stdout) for the C program; I've usually done this
+    with output redirection and printed other output to stderr, but that may
+    not be the best way
+
+    Date/time, revision number, python command with options, and system
+    profile should be at top right of Excel file -- first line of csv after
+    enough commas to skip past the fields we need; or insert the headers for
+    'alg', 'vertices', 'edges', etc., between commas.
+
+    For long runs, need some sort of 'checkpoint' output to console (VCL
+    times out after 10 minutes if accessed remotely) both during graph
+    construction and while running the algorithm: elapsed time, current
+    status (e.g., iteration of outer loop, # of edges generated). Should
+    adjust somehow, based on size of graph or maybe just check elapsed time
+    periodically. [Barry will look into this since he's familiar with the code]
+
+         
