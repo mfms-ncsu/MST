@@ -1,0 +1,161 @@
+<html> <head>
+<title>scripts for minimum spanning tree graph generation and experiments</title>
+</head>
+
+<body>
+<h2>scripts for minimum spanning tree graph generation and experiments</h2>
+
+The python scripts, with the exception of gph2graphml.py are python 2.
+
+<ul>
+  <li>
+<b><a href="check-algorithms.py">check-algorithms.py</a></b> 
+ - makes sure that a list of algorithms produce the same
+results on a variety of inputs.
+<em>[author: Matt Stallmann, 2010/07/29]</em>
+  </li>
+  
+<br><hr>
+<li><b><a href=compare-weights-silent>compare-weights-silent</a></b> 
+- Compares two minimum spanning trees in .gph format
+(actually any two weighted graphs) to see if the list of weights differ;<br>
+no output is produced if they differ<br>
+<em>[author: Matt Stallmann, 2010/07/15]</em><br>
+$Id: compare-weights-silent 234 2010-08-02 20:43:05Z mfms $<br>
+<br>
+</li> <br><hr>
+<li><b><a href=file-input-script.py>file-input-script.py</a></b> 
+Runs experiments for graphs where the number of *edges* is doubled each<br>
+iteration. This version deals with programs whose input comes from a file<br>
+instead of being directly generated. Command line syntax of programs is<br>
+assumed to be:<br>
+<br>
+prog-name input-file mst-output report-file<br>
+<br>
+Programs are in the src-yu directory (for now)<br>
+<br>
+<em>[author: Matt Stallmann 2010/03/22]</em><br>
+$Id: file-input-script.py 198 2010-07-27 20:18:42Z mfms $<br>
+<br>
+</li> <li><a href="file-test.py">file-test.py</a></li><br>
+<br><hr>
+<li><b><a href=gph2graphml.py>gph2graphml.py</a></b> 
+- translates from gph format, described below, to the
+graphml format used by Galant. Nodes are given a position if that<br>
+information is provided in the original gph file. If it's missing, the<br>
+output can be used in any layout program that takes graphml input, e.g.,<br>
+Gephi, Galant, etc. This program is a simple filter, translating from<br>
+standard input to standard output.<br>
+<br>
+$Id: gph2graphml.py 312 2015-04-30 14:13:07Z mfms $<br>
+<br>
+gph format is as follows:<br>
+<br>
+c comment line 1<br>
+...<br>
+c comment line k<br>
+<br>
+g number_of_vertices number_of_edges<br>
+n v_1 x_1 y_1<br>
+...<br>
+n v_n x_n y_n<br>
+e source_1 target_1 weight_1<br>
+...<br>
+e source_m target_m weight_m<br>
+<br>
+v_1 through v_n are vertex numbers, typically 1 through n<br>
+x_i, y_i are x and y coordinates of v_i<br>
+the lines beginning with n may be missing of no geometric information is given<br>
+sources and targets are vertex numbers from the set {v_1,...,v_n}<br>
+<br>
+</li> <br><hr>
+<li><b><a href=n_lg_n.py>n_lg_n.py</a></b> 
+Runs experiments for graphs with number of edges = c n lg n, where c is<br>
+determined by the initial number of vertices and edges.<br>
+<em>[author: Matt Stallmann 2010/03/15]</em><br>
+$Id: n_lg_n.py 69 2010-03-16 20:11:04Z mfms $<br>
+<br>
+</li> <br><hr>
+<li><b><a href=n_lg_n_by_edges.py>n_lg_n_by_edges.py</a></b> 
+Runs experiments for graphs with number of edges = c n lg n, where c is<br>
+determined by the initial number of vertices and edges.<br>
+The number of *edges* is doubled each iteration.<br>
+<br>
+<em>[author: Matt Stallmann 2010/03/19]</em><br>
+$Id: n_lg_n_by_edges.py 71 2010-03-22 20:39:01Z mfms $<br>
+<br>
+</li> <br><hr>
+<li><b><a href=run-all>run-all</a></b> 
+</li> <br><hr>
+<li><b><a href=run-experiments-sav.py>run-experiments-sav.py</a></b> 
+run-experiments.py -<br>
+Runs experiments for graphs where the number of *edges* is doubled each<br>
+iteration. This version deals with programs whose input comes from a file<br>
+instead of being directly generated. Command line syntax of programs is<br>
+assumed to be:<br>
+<br>
+prog-name input-file mst-output report-file<br>
+<br>
+and each program execution adds a line of the form<br>
+<br>
+prog-name,graph-type,vertices,edges,runtime,comparisons,current-time,seed,weight<br>
+<br>
+<em>[author: Matt Stallmann 2010/03/22]</em><br>
+$Id: run-experiments.py 268 2010-08-10 14:46:31Z mfms $<br>
+<br>
+</li> <br><hr>
+<li><b><a href=run-experiments.py>run-experiments.py</a></b> 
+-
+Runs experiments for graphs where the number of *edges* is doubled each<br>
+iteration. This version deals with programs whose input comes from a file<br>
+instead of being directly generated. Command line syntax of programs is<br>
+assumed to be:<br>
+<br>
+prog-name input-file mst-output report-file<br>
+<br>
+and each program execution adds a line of the form<br>
+<br>
+prog-name,graph-type,vertices,edges,runtime,comparisons,current-time,seed,weight<br>
+<br>
+<em>[author: Matt Stallmann 2010/03/22]</em><br>
+$Id: run-experiments.py 298 2012-10-19 16:18:20Z mfms $<br>
+<br>
+</li> <li><a href="solve.py">solve.py</a></li><br>
+<br><hr>
+<li><b><a href=sys_prof.py>sys_prof.py</a></b> 
+Testing a python implementation of my system_profile bash script<br>
+$Id: sys_prof.py 268 2010-08-10 14:46:31Z mfms $<br>
+import os<br>
+import sys<br>
+import re<br>
+<br>
+</li> <br><hr>
+<li><b><a href=system_profile>system_profile</a></b> 
+@file system_profile<br>
+@brief Output information about CPU and memory based on the type of<br>
+operating system.<br>
+Usage: system_profile [ OUTPUTFILE ] (not output file means use stdout)<br>
+<em>[author: Matt Stallmann]</em><br>
+@date 2006/07/22<br>
+$Id: system_profile 6 2008-07-02 15:10:21Z mfms $<br>
+<br>
+</li> <br><hr>
+<li><b><a href=verify-outputs>verify-outputs</a></b> 
+verify-outputs: Checks whether the outputs of two algorithms are the same<br>
+for two random graphs generated using the given arguments<br>
+<em>[author: Matt Stallmann, 2010/07/29]</em><br>
+$Id: verify-outputs 234 2010-08-02 20:43:05Z mfms $<br>
+<br>
+</li> </ul>
+
+<hr>
+<address>
+<a href="http://people.engr.ncsu.edu/mfms/">
+Matthias F. (Matt) Stallmann
+</a>
+
+Created: 
+Thu Jan 25 12:04:49 EST 2018
+</address>
+</body> </html>
+

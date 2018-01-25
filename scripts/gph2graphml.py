@@ -1,0 +1,157 @@
+#! /usr/bin/env python3
+
+## gph2graphml.py - translates from gph format, described below, to the
+# graphml format used by Galant. Nodes are given a position if that
+# information is provided in the original gph file. If it's missing, the
+# output can be used in any layout program that takes graphml input, e.g.,
+# Gephi, Galant, etc.  This program is a simple filter, translating from
+# standard input to standard output.
+#
+# $Id: gph2graphml.py 312 2015-04-30 14:13:07Z mfms $
+#
+# gph format is as follows:
+#
+#    c comment line 1
+#    ...
+#    c comment line k
+#
+#    g number_of_vertices number_of_edges
+#    n v_1 x_1 y_1
+#    ...
+#    n v_n x_n y_n
+#    e source_1 target_1 weight_1
+#    ...
+#    e source_m target_m weight_m
+#
+# v_1 through v_n are vertex numbers, typically 1 through n
+# x_i, y_i are x and y coordinates of v_i
+# the lines beginning with n may be missing of no geometric information is given
+# sources and targets are vertex numbers from the set {v_1,...,v_n}
+
+import sys
+
+def usage( program_name ):
+    print("Usage:", program_name, " < INPUT_FILE > OUTPUT_FILE")
+    print("Takes a gph file from standard input and converts to graphml.")
+    print("The graphml file does not encode node positions.")
+
+# @param input the input stream from which the input is to be read
+# @return a graph_tuple of the form:
+#     ([vertex_1,...,vertex_n], [edge_1,..., edge_m])
+# with vertex_i = (v_i,x_i,y_i)
+# and each edge_i is a tuple of the form
+#     (source_i,target_i,weight_i)
+def read_gph( input ):
+    # note: vertex_set is a set of vertex numbers that appear as sources or
+    # sinks among the edges; for situations when no information about
+    # vertices is provided in the input
+    vertex_set = set([])
+    edge_list = []
+    vertex_tuple_list = []
+    line = skip_comments(input)
+    # for now, assume next line begins with 'g'; do error checking later
+    # since the number of vertices and edges is implicit, these can be ignored
+    split_line = line.split()
+    number_of_vertices = int(split_line[1])
+    number_of_edges = int(split_line[2])
+    line = read_nonblank(input)
+    while ( line ):
+        split_line = line.split()
+        if split_line[0] == 'n':
+            vertex_number = int(split_line[1])
+            if len(split_line) > 2:
+                x_coordinate = int(split_line[2])
+                y_coordinate = int(split_line[3])
+                vertex_tuple = (vertex_number, x_coordinate, y_coordinate)
+            else:
+                vertex_tuple = (vertex_number)
+            vertex_tuple_list.append(vertex_tuple)
+        elif split_line[0] == 'e':
+            source = int(split_line[1])
+            target = int(split_line[2])
+            vertex_set.add(source)
+            vertex_set.add(target)
+            weight = int(split_line[3])
+            edge_tuple = (source, target, weight)
+            edge_list.append(edge_tuple)
+        else:
+            sys.stderr.write('bad input line: %s\n' % line)
+            sys.exit()
+        line = read_nonblank(input)
+    if len(vertex_tuple_list) == 0:
+        vertex_tuple_list = [tuple([x]) for x in list(vertex_set)]
+    return ( vertex_tuple_list, edge_list )
+
+# @return the first non-blank line in the input
+def read_nonblank(input):
+    line = input.readline()
+    while ( line and line.strip() == "" ):
+        line = input.readline()
+    return line
+
+# reads and skips lines that begin with 'c' and collects them into the global
+# list of strings _comments, one element per comment line
+# @return the first line that is not a comment line
+def skip_comments( input ):
+    global _comments
+    _comments = []
+    line = read_nonblank( input )
+    while ( line.split()[0] == 'c' ):
+        _comments.append( line.strip().lstrip( "c" ) )
+        line = read_nonblank( input )
+    return line
+
+def print_opening():
+    print('<?xml version="1.0" encoding="UTF-8"?>')
+    print('<graphml xmlns="http://graphml.graphdrawing.org/xmlns"')
+    print('xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"')
+    print('xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns')
+    print('http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">')
+
+def print_graph_body( graph_tuple ):
+    print('<graph edgedefault="undirected">')
+    print_vertex_tuples( graph_tuple[0] )
+    print_edges( graph_tuple[1] )
+    print('</graph>')
+
+def print_vertex_tuples(vertex_tuple_list):
+    for vertex_tuple in vertex_tuple_list:
+        vertex_id = vertex_tuple[0]
+        if len(vertex_tuple) > 1:
+            x = vertex_tuple[1]
+            y = vertex_tuple[2]
+            print(('<node id="%d" x="%d" y="%d" />' % (vertex_id, x, y)))
+        else:
+            print(('<node id="%d">' % (vertex_id)))
+
+def print_edges(edge_list):
+    for edge in edge_list:
+        print('<edge source="%d" target="%d" weight="%d" />' \
+            % ( edge[0], edge[1], edge[2] ))
+        
+def print_comments():
+    print("<comments>")
+    print("generated by gph2graphml")
+    for comment in _comments:
+        print(comment)
+    print("</comments>")
+
+def print_closing():
+    print('</graphml>')
+
+def print_graphml( graph_tuple ):
+    print_opening()
+    print_comments()
+    print_graph_body( graph_tuple )
+    print_closing()
+    
+def main():
+    if len( sys.argv ) != 1:
+        usage( sys.argv[0] )
+        sys.exit()
+    graph_tuple = read_gph( sys.stdin )
+    print_graphml( graph_tuple )
+
+main()
+
+#  [Last modified: 2018 01 25 at 16:46:34 GMT]

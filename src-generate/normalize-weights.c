@@ -4,6 +4,10 @@
  * weights to the edges so that the range of edge weights is [1,max] and
  * writes the result to standard output. The value of max is a command-line
  * argument.
+ *
+ * Vertex positions, if they exist, will be normalized as well, using the
+ * same ratio as the edge weights.
+ *
  * @author Matt Stallmann, 2010/08/09
  * $Id: normalize-weights.c 300 2013-11-15 15:36:32Z mfms $
  */
@@ -18,32 +22,52 @@
 #include <stdlib.h>
 
 /**
- * @param g a graph
- * @return the maximum edge weight in g
+ * @return original_value * normalization_factor; both original value and
+ * result are integers and there's a random perturbation in case
+ * normalization_factor >> 1
  */
-static unsigned int max_weight( GRAPH * g ) {
-  unsigned int current_max_weight = 0;
-  for ( unsigned int i = 1; i <= g->num_edges; i++ ) {
-    if ( g->edge_array[i].weight > current_max_weight )
-      current_max_weight = g->edge_array[i].weight;
-  }
-  return current_max_weight;
+static int normalize( int original_value, double normalization_factor ) {
+  double normalized_value = ((double) original_value + genrand_real2())
+      * normalization_factor;
+    return (int) normalized_value;
 }
 
-static void normalize_edges( GRAPH * g,
-                             unsigned int target_max_weight ) {
-  unsigned int actual_max_weight = max_weight( g );
-  double normalization_factor = target_max_weight / (double) actual_max_weight;
-  fprintf( stderr,
-           " == Normalizing weights: actual = %u, desired = %u, factor = %e\n",
-          actual_max_weight, target_max_weight, normalization_factor );
+/**
+ * @param g a graph
+ * @return the maximum edge weight or vertex coordinate in g
+ */
+static unsigned int get_max_value( GRAPH * g ) {
+  int current_max_value = 0;
   for ( unsigned int i = 1; i <= g->num_edges; i++ ) {
-    double original_weight = (double) g->edge_array[i].weight;
-    /* add a perturbation factor to avoid equal values if mapping to a larger
-       range */
-    double normalized_weight = (original_weight + genrand_real2())
-      * normalization_factor;
-    g->edge_array[i].weight = (int) normalized_weight;
+    if ( g->edge_array[i].weight > (unsigned) current_max_value )
+      current_max_value = g->edge_array[i].weight;
+  }
+
+  for ( vertex v = 1; v <= g->num_verts; v++ ) {
+    if ( g->vertex_array[v].x_coord > current_max_value )
+      current_max_value = g->vertex_array[v].x_coord;
+    if ( g->vertex_array[v].y_coord > current_max_value )
+      current_max_value = g->vertex_array[v].y_coord;
+  }
+
+  return current_max_value;
+}
+
+static void normalize_vertices( GRAPH * g, double normalization_factor ) {
+  for ( vertex v = 1; v <= g->num_verts; v++ ) {
+    if ( g->vertex_array[v].x_coord >= 0 ) {
+      g->vertex_array[v].x_coord
+        = normalize( g->vertex_array[v].x_coord, normalization_factor );
+      g->vertex_array[v].y_coord
+        = normalize( g->vertex_array[v].y_coord, normalization_factor );
+    }
+  }
+}
+
+static void normalize_edges( GRAPH * g, double normalization_factor ) {
+  for ( unsigned int i = 1; i <= g->num_edges; i++ ) {
+    g->edge_array[i].weight = normalize( g->edge_array[i].weight,
+                                         normalization_factor );
   }
 }
 
@@ -54,7 +78,7 @@ int main( int argc, char * argv[] ) {
     exit( 1 );
   }
 
-  unsigned long desired_max_weight = strtoul( argv[1], NULL, 10 );
+  unsigned long desired_max_value = strtoul( argv[1], NULL, 10 );
   int seed = atoi( argv[2] );
   init_genrand( seed );
 
@@ -63,11 +87,20 @@ int main( int argc, char * argv[] ) {
   fgets( first_line, BUFFER_SIZE, stdin );
 
   GRAPH * g = read_graph( stdin );
-  normalize_edges( g, desired_max_weight );
+
+  unsigned int max_value = get_max_value( g );
+
+  double normalization_factor = desired_max_value / (double) max_value;
+  fprintf( stderr,
+           " == Normalizing values: actual = %u, desired = %lu, factor = %e\n",
+          max_value, desired_max_value, normalization_factor );
+
+  normalize_vertices( g, normalization_factor );
+  normalize_edges( g, normalization_factor );
 
   fputs( first_line, stdout );
   write_graph( stdout, g );
   delete( g );
 }
 
-/*  [Last modified: 2010 08 10 at 13:23:59 GMT] */
+/*  [Last modified: 2015 05 15 at 01:19:09 GMT] */

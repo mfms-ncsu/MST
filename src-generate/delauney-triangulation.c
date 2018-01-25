@@ -3,6 +3,9 @@
  * @brief Creates a Delauney triangulation on a random set of points; edges
  * are directed so as to form a dag.
  *
+ * @author Tang Yu
+ * @date Summer, 2010
+ *
  * $Id: delauney-triangulation.c 305 2014-07-23 14:05:04Z mfms $
  */
 #include <stdio.h>
@@ -66,6 +69,8 @@ struct EDGE
     double w;
 };
 
+static point *p_array;
+
 EDGE * E;
 EDGE * mst;
 double * dist;
@@ -112,6 +117,15 @@ void output_graph(const char * output_file_name)
   fprintf( output_file, "c triangle %d vertices, %d edges, seed = %lu\n",
            n, en, seed );
     fprintf(output_file, "g %d %d\n", n, en);
+    // print position information for vertices in format
+    //      n id x y
+    // the id's are 1-based rather than 0-based, as they are for the edge
+    // endpoints
+    for ( int v = 0; v < n; v++ ) {
+      fprintf( output_file, "n %d %.0f %.0lf\n", // ell f - not sure what
+                                                 // difference it makes
+               v + 1, p_array[v].x, p_array[v].y ); 
+    }
     for (int i = 0; i < en; i++)
     {
         fprintf(output_file, "e %d %d %.0lf\n", E[i].u + 1, E[i].v + 1, E[i].w);
@@ -120,7 +134,6 @@ void output_graph(const char * output_file_name)
 }
 
 
-point *p_array;
 static edge *e_array;
 static edge **free_list_e;
 static int n_free_e;
@@ -310,16 +323,16 @@ static void create_edges(int n)
     // create extra edges to make sure that the outer face is a triangle by
     // connecting vertices that don't have predecessors to the vertex
     // corresponding to the first point.
-    int first_point_x = p_array[0].x;
-    int first_point_y = p_array[0].y;
-    for ( int v = 1; v < n; v++ ) {
-      if ( ! has_predecessor[v] ) {
-        E[en].u = 0; E[en].v = v;
-        int v_x = p_array[v].x;
-        int v_y = p_array[v].y;
-        E[en++].w = max(first_point_x - v_x, first_point_y - v_y);
-      }
-    }
+/*     int first_point_x = p_array[0].x; */
+/*     int first_point_y = p_array[0].y; */
+/*     for ( int v = 1; v < n; v++ ) { */
+/*       if ( ! has_predecessor[v] ) { */
+/*         E[en].u = 0; E[en].v = v; */
+/*         int v_x = p_array[v].x; */
+/*         int v_y = p_array[v].y; */
+/*         E[en++].w = max(first_point_x - v_x, first_point_y - v_y); */
+/*       } */
+/*     } */
 }
 
 void merge_sort(point *p[], point *p_temp[], int l, int r)
@@ -586,4 +599,4 @@ int main ( int argc, char * argv[] )
     return EXIT_SUCCESS;
 }
 
-/*  [Last modified: 2014 07 23 at 14:02:05 GMT] */
+/*  [Last modified: 2015 06 03 at 20:40:28 GMT] */

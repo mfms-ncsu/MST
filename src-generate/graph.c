@@ -32,10 +32,11 @@ GRAPH * new_graph(vertex n, edge m)
     g->capacity = m;
     g->vertex_array = (VERTEX *)malloc( (n + 1) * sizeof(VERTEX) );
     g->edge_array = (EDGE *) malloc( (m + 1) * sizeof(EDGE) );
-    for (vertex i = 1; i <= n; i++)
-    {
-        g->vertex_array[i].num_incident_edges = 0;
-        g->vertex_array[i].edge_array = (edge *) malloc((ISIZE + 1) * sizeof(edge));
+    for (vertex i = 1; i <= n; i++) {
+      g->vertex_array[i].num_incident_edges = 0;
+      g->vertex_array[i].edge_array = (edge *) malloc((ISIZE + 1) * sizeof(edge));
+      g->vertex_array[i].x_coord = -1;
+      g->vertex_array[i].y_coord = -1;
     }
     /*
       allocate g->edge_array (an array of edge structs)
@@ -82,74 +83,73 @@ void add_edge(GRAPH * g, vertex v_one, vertex v_two, edge_weight wt )
 
   // a macro INCIDENT_EDGE( v, i ) to retrieve the i-th incident edge of v
 
-   // read a graph from a .gph file (code for this is already in kruskal.c or
-   // any of the other algorithm implementations
-GRAPH * read_graph( FILE * fp )
-{
-  /*
-    Fix this so it reads comments before the g part and gives error messages
-    by line number (not so important)
+/**
+ * reads a graph from a .gph file -- code for this is already in each of the
+ * algorithm implementations
+ */
+GRAPH * read_graph( FILE * input_file ) {
+  /**
+   * @todo fix this so it pays attention to and stores comments before the g
+   * part;
    */
-    vertex n, v_one, v_two;
-    edge m;
-    edge_weight wt;
-    char str[STRING_LENGTH];
-    fscanf(fp, "%s", str);
-    if (strcmp(str, "c") == 0)
-    {
-        while (strcmp(str, "g") != 0) fscanf(fp, "%s", str);
+  vertex n = 0;
+  edge m = 0;
+
+  char line[STRING_LENGTH];
+  /* Scan through comments to get to the "g n m" line; here any string
+     that does not begin with 'g' is treated as a comment, i.e., no error
+     checking */
+  while (	fgets(line, sizeof(line), input_file) ) {
+#if defined(DEBUG)
+    printf( "reading input, line = %s\n", line );
+#endif
+    if ( line[0] == 'g' ) {
+      sscanf(line, "g %u %u", &n, &m);
+      break;
     }
-    else if (strcmp(str, "g") != 0)
-    {
-        puts("Error!");
-        exit(0);
+  }
+
+  GRAPH * g = new_graph( n, m );
+
+  // now read information about vertices and edges:
+  //     e v_one v_two weight     - for an edge
+  //     n id x y                    - for vertex id in position (x,y)
+  // any other information is simply ignored
+  while ( fgets(line, sizeof(line), input_file) ) {
+    if ( line[0] == 'e' ) {
+      vertex v_one, v_two;
+      edge_weight wt;
+      sscanf( line, "e %u %u %u", &v_one, &v_two, &wt );
+      add_edge( g, v_one, v_two , wt );
     }
-    fscanf(fp, "%u%u", &n, &m);
-    GRAPH * g = new_graph(n, m);
-    //for (edge i = 1; i <= m; i++)
-    while (true)
-    {
-        if (fscanf(fp, "%s", str) == EOF) break;
-        if (strcmp(str, "e") != 0)
-        {
-            puts("Error!");
-            exit(0);
-        }
-        fscanf(fp, "%u%u%u",&v_one, &v_two, &wt);
-        add_edge(g, v_one, v_two , wt);
+    else if ( line[0] == 'n' ) {
+      vertex id;
+      unsigned int x;
+      unsigned int y;
+      sscanf( line, "n %u %d %d", &id, &x, &y );
+      g->vertex_array[id].x_coord = x;
+      g->vertex_array[id].y_coord = y;
     }
-    return g;
+  }
+  return g;
 }
 
-   // write a graph to a file in .gph format
+// write a graph to a file in .gph format
 void write_graph( FILE * fp, GRAPH * g)
 {
-    fprintf(fp, "g %u %u\n",g->num_verts, g->num_edges);
-    for (edge i = 1; i <= g->num_edges; i++)
-    {
-        fprintf(fp, "e %u %u %u\n", g->edge_array[i].vertex_one, g->edge_array[i].vertex_two, g->edge_array[i].weight);
+  fprintf( fp, "g %u %u\n", g->num_verts, g->num_edges);
+  for ( vertex v = 1; v <= g->num_verts; v++ ) {
+    if ( g->vertex_array[v].x_coord >= 0 ) {
+      fprintf( fp, "n %u %d %d\n",
+               v, g->vertex_array[v].x_coord, g->vertex_array[v].y_coord );
     }
+  }
+  for ( edge e = 1; e <= g->num_edges; e++ ) {
+    fprintf(fp, "e %u %u %u\n",
+            g->edge_array[e].vertex_one,
+            g->edge_array[e].vertex_two,
+            g->edge_array[e].weight );
+  }
 }
 
-
-   // the FILE * arguments to the last to functions make it possible to use
-   // stdin or stdout in place of files for initial testing
-
-/*
-
-int main ()
-{
-    FILE * fp1 = fopen("input.gph", "r");
-    FILE * fp2 = fopen("output.gph", "w");
-    struct GRAPH * G = read_graph(fp1);
-    write_graph(fp2, G);
-    delete(G);
-    fclose(fp2);
-    fclose(fp1);
-    return 0;
-}
-*/
-
-
-
-/*  [Last modified: 2010 07 14 at 20:18:49 GMT] */
+/*  [Last modified: 2015 05 15 at 01:08:48 GMT] */

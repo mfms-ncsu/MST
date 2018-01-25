@@ -41,6 +41,10 @@ typedef struct edge_struct {
 typedef struct vertex_struct {
   edge num_incident_edges;
   edge * edge_array;
+  // the following might be useful for geometric graphs; they are set to -1
+  // initially to indicate their absence
+  int x_coord;
+  int y_coord;
 } VERTEX;
 
 /**
@@ -89,8 +93,8 @@ void sort_edges( GRAPH * g );
 
 #define EDGE_AT( g, i ) g->edge_array[i]
 
-#define OHTER( g, i, u ) ( (u) ^ (g->edge_array[i].vertex_one) ^ (g->edge_array[i].vertex_two) )
+#define OTHER( g, i, u ) ( (u) ^ (g->edge_array[i].vertex_one) ^ (g->edge_array[i].vertex_two) )
 
 #endif
 
-/*  [Last modified: 2010 07 14 at 14:58:20 GMT] */
+/*  [Last modified: 2015 05 14 at 20:42:22 GMT] */

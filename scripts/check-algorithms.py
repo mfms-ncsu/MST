@@ -1,12 +1,9 @@
 #! /usr/bin/env python
 
-## check-algorithms.py
-##
-## Makes sure that a list of algorithms produce the same
-## results on a variety of inputs.
-##
-## @author Matt Stallmann, 2010/07/29
-## $Id$
+## check-algorithms.py - makes sure that a list of algorithms produce the same
+# results on a variety of inputs.
+#
+# @author Matt Stallmann, 2010/07/29
 
 import os
 import sys
@@ -69,3 +66,5 @@ if list_of_differences == []:
 for difference in list_of_differences:
     difference_string = "%s <-> %s: %s, %d, %d" % difference
     print "difference: " + difference_string
+
+#  [Last modified: 2018 01 25 at 17:04:28 GMT]

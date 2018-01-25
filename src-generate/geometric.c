@@ -14,6 +14,8 @@
  * If compiled with DIRECT_INPUT, rather than writing the graph to a file,
  * it will push the data directly into a graph algorithm.
  *
+ * @todo need to reexamine the use of DIRECT_INPUT and consider using graph.[ch]
+ *
  * $Id: geometric.c 273 2010-08-11 21:26:03Z mfms $
  */
 
@@ -71,8 +73,8 @@ static void tick_if_needed( void ) {
 typedef unsigned int vertex;
 
 typedef struct point {
-  uint x;
-  uint y;
+  int x;
+  int y;
 } POINT;
 
 #define UP_AND_LEFT( p1, p2 ) ((p1.y < p2.y) || (p1.y == p2.y && p1.x < p2.x)) 
@@ -190,7 +192,9 @@ static void delete_geometric_graph( void );
 
 /**
  * Chooses a random non-negative integer point for each vertex and adds the
- * vertex to the appropriate grid square
+ * vertex to the appropriate grid square. If output is going to a file, the
+ * coordinates of each point are output in format
+ *     n id x y
  */
 static void put_vertices( void );
 
@@ -254,7 +258,7 @@ bool geometric_graph( uint num_verts, uint num_edges ) {
   fprintf( outfile, "c geometric %u vertices, %u (desired) edges,"
              " seed = %d\n",
              num_verts, num_edges, seed );
-  fprintf(outfile, "g %u %u\n", largest_vertex_number, num_edges);
+  fprintf( outfile, "g %u %u\n", largest_vertex_number, num_edges );
   /**
    * @todo create a mechanism for adding comments to a graph
    */
@@ -357,8 +361,13 @@ static void put_vertices( void ) {
 #endif
   for( vertex i = 1; i <= largest_vertex_number; i++) {
     tick_if_needed();
-    vertex_coordinates[i].x = (uint) (genrand_int32() % INT_MAX);
-    vertex_coordinates[i].y = (uint) (genrand_int32() % INT_MAX);
+    vertex_coordinates[i].x = genrand_int32() % INT_MAX;
+    vertex_coordinates[i].y = genrand_int32() % INT_MAX;
+
+#ifndef DIRECT_INPUT
+    fprintf( outfile, "n %u %d %d\n",
+             i, vertex_coordinates[i].x, vertex_coordinates[i].y );
+#endif
 
     /* Calculates the position of the grid square for the vertex. */
     uint square_x = (uint) (vertex_coordinates[i].x / radius);
@@ -636,4 +645,4 @@ static void delete_sets( void ) {
   free( ufset );
 }
 
-/*  [Last modified: 2014 04 21 at 20:50:03 GMT] */
+/*  [Last modified: 2015 05 15 at 00:21:50 GMT] */
