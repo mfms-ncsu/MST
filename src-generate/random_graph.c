@@ -36,6 +36,7 @@
 
 #include <limits.h>
 #include <math.h>
+#include <time.h>
 
 #include "common.h"
 #include "nextgen.h"
@@ -227,8 +228,11 @@ void random_graph( uint num_verts, uint num_edges ) {
       outfile = fopen( ofname, "w" );
     else
       outfile = stdout;
-	fprintf( outfile, "c random %u vertices, %u edges, seed = %d\n",
+	fprintf( outfile, "c random_graph: %u vertices, %u edges, seed = %d",
              num_verts, edges_left, seed );
+  time_t raw_time = time(NULL);
+  struct tm * current_time = gmtime(&raw_time);
+  fprintf( outfile, ", %s", asctime(current_time));
 	fprintf( outfile, "g %u %u\n", num_verts, edges_left );
 #else  /* generate an empty graph with appropriate preamble internally */
     init_graph( num_verts, edges_left );
@@ -431,4 +435,4 @@ unsigned long polynomial_hash( const char * start_ptr,
 }
 
 
-/*  [Last modified: 2015 04 22 at 13:15:43 GMT] */
+/*  [Last modified: 2018 01 27 at 19:00:44 GMT] */

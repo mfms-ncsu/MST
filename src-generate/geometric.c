@@ -28,6 +28,7 @@
 #include <limits.h>
 #include <math.h>
 #include <assert.h>
+#include <time.h>
 
 #include "common.h"
 #include "nextgen.h"
@@ -255,9 +256,20 @@ bool geometric_graph( uint num_verts, uint num_edges ) {
     }
   }
   else outfile = stdout;
-  fprintf( outfile, "c geometric %u vertices, %u (desired) edges,"
+  char * type_string = "geometric";
+  char * wrap_around_string = "";
+  if ( ! wrap_around ) {
+    type_string = "geo_bound";
+    wrap_around_string = " no";
+  }
+  fprintf( outfile, "c random geometric graph with%s wrap around: %u vertices, %u (desired) edges,"
              " seed = %d\n",
-             num_verts, num_edges, seed );
+           wrap_around_string, num_verts, num_edges, seed );
+  fprintf(outfile, "c created by 'nextgen %s %u %u %d'",
+          type_string, num_verts, num_edges, seed );
+  time_t raw_time = time(NULL);
+  struct tm * current_time = gmtime(&raw_time);
+  fprintf( outfile, ", %s", asctime(current_time));
   fprintf( outfile, "g %u %u\n", largest_vertex_number, num_edges );
   /**
    * @todo create a mechanism for adding comments to a graph
@@ -645,4 +657,4 @@ static void delete_sets( void ) {
   free( ufset );
 }
 
-/*  [Last modified: 2015 05 15 at 00:21:50 GMT] */
+/*  [Last modified: 2018 01 27 at 19:16:39 GMT] */
