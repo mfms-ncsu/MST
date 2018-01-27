@@ -114,8 +114,11 @@ void output_graph(const char * output_file_name)
   else {
     output_file = stdout;
   }
-  fprintf( output_file, "c triangle %d vertices, %d edges, seed = %lu\n",
+  fprintf( output_file, "c Delauney triangulation: %d vertices, %d edges, seed = %lu",
            n, en, seed );
+  time_t raw_time = time(NULL);
+  struct tm * current_time = gmtime(&raw_time);
+  fprintf( output_file, ", %s", asctime(current_time));
     fprintf(output_file, "g %d %d\n", n, en);
     // print position information for vertices in format
     //      n id x y
@@ -599,4 +602,4 @@ int main ( int argc, char * argv[] )
     return EXIT_SUCCESS;
 }
 
-/*  [Last modified: 2015 06 03 at 20:40:28 GMT] */
+/*  [Last modified: 2018 01 27 at 18:38:45 GMT] */
