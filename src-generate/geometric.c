@@ -247,7 +247,7 @@ bool geometric_graph( uint num_verts, uint num_edges ) {
 #ifndef DIRECT_INPUT
   // geo_graph = new_graph( largest_vertex_number, num_edges );
   // add comments (header for graph output file will come later since we
-  // don't know number of edges yet.
+  // don't know number of edges yet).
   if ( ofname != NULL ) {
     outfile = fopen( ofname, "w" );
     if ( outfile == NULL ) {
@@ -657,4 +657,4 @@ static void delete_sets( void ) {
   free( ufset );
 }
 
-/*  [Last modified: 2018 01 27 at 19:16:39 GMT] */
+/*  [Last modified: 2018 01 27 at 19:19:09 GMT] */
