@@ -77,7 +77,7 @@ double * dist;
 int * p, * d;
 
 /**
- * true if a vertex has a predecessor -- used to ensure that the outerface is
+ * true if a vertex has a predecessor -- used to ensure that the outer face is
  * also a triangle; doesn't completely solve the problem, though; consider a
  * simple square divided into two triangles; however, it's probably good
  * enough for use with crossing minimization as it guarantees a single source.
@@ -602,4 +602,4 @@ int main ( int argc, char * argv[] )
     return EXIT_SUCCESS;
 }
 
-/*  [Last modified: 2018 01 27 at 18:38:45 GMT] */
+/*  [Last modified: 2018 03 31 at 19:39:44 GMT] */
