@@ -40,6 +40,10 @@ global _actual_width
 global _actual_height
 global args
 
+# when maximum value is scaled we need to subtract a little to ensure
+# boundary is not exceeded
+EPSILON = 0.0001
+
 def parse_arguments():
     parser = argparse.ArgumentParser(description="Translates a graph from gph format"
                                      + " to graphml suitable for Galant;"
@@ -60,17 +64,16 @@ def parse_arguments():
                         + " in case different from size")
     parser.add_argument("-p", "--padding", type=int, help="minimum distance of nodes from"
                         + " window border; default is 50", default=50)
-    parser.add_argument("-ew", "--max_edge_weight", type=int, help="maximum edge weight"
-                        + " when node positions are not given")
+    parser.add_argument("-ew", "--max_edge_weight", type=int, help="maximum edge weight:"
+                        + " edge weights will be scaled to be in range [1,max]")
     parser.add_argument("-uw", "--unit_weights", action='store_true',
-                        help="give all edges weights of 1, regardless of other considerations")
+                        help="give all edges weights of 1, equivalent to '-ew 1'")
     args = parser.parse_args()
     return args
 
 def scale(original_value, scale_factor):
-    # random dither is added in case original_value is small and scale_factor is large
-    scaled_value = (original_value + random.uniform(0,1)) * scale_factor
-    return int(scaled_value)
+    scaled_value = original_value * scale_factor
+    return int(scaled_value - EPSILON)
 
 # @param in_stream the input stream from which the input is to be read
 # @return a graph_tuple of the form:
@@ -97,8 +100,8 @@ def read_gph( in_stream ):
         if split_line[0] == 'n':
             node_number = int(split_line[1])
             if len(split_line) > 2:
-                x_coordinate = int(split_line[2])
-                y_coordinate = int(split_line[3])
+                x_coordinate = float(split_line[2])
+                y_coordinate = float(split_line[3])
                 node_tuple = (node_number, x_coordinate, y_coordinate)
             else:
                 node_tuple = (node_number)
@@ -115,8 +118,11 @@ def read_gph( in_stream ):
             sys.stderr.write('bad input line: %s\n' % line)
             sys.exit()
         line = read_nonblank(in_stream)
-    if len(node_tuple_list) == 0:
-        node_tuple_list = [tuple([x]) for x in list(node_set)]
+    # add any nodes that did not appear as 'n x y' lines in the input, but
+    # did appear as endpoints of edges
+    missing_nodes = node_set - set([x[0] for x in node_tuple_list])
+    missing_node_tuples = [tuple([x]) for x in list(missing_nodes)]
+    node_tuple_list += missing_node_tuples
     return ( node_tuple_list, edge_list )
 
 # @return the first non-blank line in the in_stream
@@ -180,8 +186,7 @@ def modified_graph(graph_tuple):
         # unit weights take precedence
         edge_tuple_list = assign_unit_weights(edge_tuple_list)
     else:
-        if not scale_edges_using_nodes:
-            # use max edge weight if no node positions
+        if args.max_edge_weight:
             max_edge_weight = get_max_edge_weight(edge_tuple_list)
             edge_scale_factor = args.max_edge_weight / max_edge_weight 
         edge_tuple_list = scale_edges(edge_tuple_list, edge_scale_factor)
@@ -251,17 +256,6 @@ def get_max_edge_weight(edge_list):
     @return the maximum weight in the list
     """
     return max([edge_tuple[2] for edge_tuple in edge_list])
-    
-def compute_scale_factor(node_tuple_list, edge_list):
-    """
-    @param node_tuple_list a list with entries of the form (i, x, y) or (i),
-    @param edge_list a list with entries of the form (s, t, w),
-           where s and t are the two endpoints of an edge and w is the weight
-    @return a scale factor that is either
-              max window dimension / max node coordinate
-            or
-              max window dimension / max edge weight
-    """
     
 def assign_positions(node_tuple_list, x_scale_factor, y_scale_factor, padding):
     """
@@ -366,4 +360,4 @@ if __name__ == '__main__':
         output_stream = sys.stdout
     print_graphml(output_stream, graph_tuple)
 
-#  [Last modified: 2018 04 07 at 17:28:23 GMT]
+#  [Last modified: 2018 04 12 at 14:52:41 GMT]
