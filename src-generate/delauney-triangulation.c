@@ -137,7 +137,8 @@ void output_graph(const char * output_file_name)
     }
     for (int i = 0; i < en; i++)
     {
-        fprintf(output_file, "e %d %d %.0lf\n", E[i].u + 1, E[i].v + 1, E[i].w);
+        fprintf(output_file, "e %d %d %d\n",
+                E[i].u + 1, E[i].v + 1, (int) (E[i].w) + 1);
     }
     fclose(output_file);
 }
@@ -607,4 +608,4 @@ int main ( int argc, char * argv[] )
     return EXIT_SUCCESS;
 }
 
-/*  [Last modified: 2018 04 13 at 00:27:55 GMT] */
+/*  [Last modified: 2018 04 13 at 01:19:14 GMT] */
