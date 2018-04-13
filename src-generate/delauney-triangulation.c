@@ -87,6 +87,12 @@ bool * has_predecessor;
 int n, en, k;
 unsigned long seed = 0;
 
+double Distance(point * p1, point * p2) {
+  double x_diff = p1->x - p2->x;
+  double y_diff = p1->y - p2->y;
+  return sqrt(x_diff * x_diff + y_diff * y_diff);
+}
+
 int ecmp(const void * a, const void * b)
 {
     return ( ((EDGE *)a)->w - ((EDGE *)b)->w );
@@ -315,8 +321,7 @@ static void create_edges(int n)
                * printed.
                */
                 E[en].u = u - p_array, E[en].v = v - p_array;
-                //E[en++].w = hypot(u->x - v->x, u->y - v->y);
-                E[en].w = max(u->x - v->x, u->y - v->y);
+                E[en].w = Distance(u, v);
                 has_predecessor[E[en].v] = true;
                 en++;
             }
@@ -602,4 +607,4 @@ int main ( int argc, char * argv[] )
     return EXIT_SUCCESS;
 }
 
-/*  [Last modified: 2018 03 31 at 19:39:44 GMT] */
+/*  [Last modified: 2018 04 13 at 00:27:55 GMT] */

@@ -25,7 +25,7 @@
 #
 # v_1 through v_n are node numbers, typically 1 through n
 # x_i, y_i are x and y coordinates of v_i
-# the lines beginning with n may be missing of no geometric information is given
+# the lines beginning with n may be missing if no geometric information is given
 # sources and targets are node numbers from the set {v_1,...,v_n}
 #
 # There is some convoluted logic to handle the (unlikely) case where some
@@ -111,7 +111,7 @@ def read_gph( in_stream ):
             target = int(split_line[2])
             node_set.add(source)
             node_set.add(target)
-            weight = int(split_line[3])
+            weight = float(split_line[3])
             edge_tuple = (source, target, weight)
             edge_list.append(edge_tuple)
         else:
@@ -187,9 +187,16 @@ def modified_graph(graph_tuple):
         edge_tuple_list = assign_unit_weights(edge_tuple_list)
     else:
         if args.max_edge_weight:
-            max_edge_weight = get_max_edge_weight(edge_tuple_list)
-            edge_scale_factor = args.max_edge_weight / max_edge_weight 
-        edge_tuple_list = scale_edges(edge_tuple_list, edge_scale_factor)
+            min_weight, max_weight = get_min_max_edge_weights(edge_tuple_list)
+            offset = min_weight
+            if min_weight == max_weight:
+                weight_range = 1
+            else:
+                weight_range = max_weight - min_weight 
+            edge_scale_factor = args.max_edge_weight / weight_range
+        else:
+            offset = 0
+        edge_tuple_list = scale_edges(edge_tuple_list, edge_scale_factor, offset)
     return (node_tuple_list, edge_tuple_list)
         
 def assign_random_coordinates(node_tuple_list, max_x_coordinate, max_y_coordinate):
@@ -249,13 +256,14 @@ def get_max_y_coordinate(node_tuple_list):
             max_coordinate = node_tuple[2]
     return max_coordinate
 
-def get_max_edge_weight(edge_list):
+def get_min_max_edge_weights(edge_list):
     """
     @param edge_list a list with entries of the form (s, t, w),
            where s and t are the two endpoints of an edge and w is the weight
-    @return the maximum weight in the list
+    @return the minimum and maximum weight in the list
     """
-    return max([edge_tuple[2] for edge_tuple in edge_list])
+    return min([edge_tuple[2] for edge_tuple in edge_list]), \
+        max([edge_tuple[2] for edge_tuple in edge_list])
     
 def assign_positions(node_tuple_list, x_scale_factor, y_scale_factor, padding):
     """
@@ -270,14 +278,15 @@ def assign_positions(node_tuple_list, x_scale_factor, y_scale_factor, padding):
              padding + scale(v[2], y_scale_factor))
             for v in node_tuple_list]
 
-def scale_edges(edge_list, scale_factor):
+def scale_edges(edge_list, scale_factor, offset):
     """
     @param edge_list a list with entries of the form (s, t, w),
            where s and t are the two endpoints of an edge and w is the weight
     @return a modified list with weights scaled by the given scale factor;
-            add 1 to make sure no edges have weight 0
+            add 1 to make sure no edges have weight 0;
+            offset is used if the min weight is to be mapped to 1
     """
-    return [(e[0], e[1], 1 + scale(e[2], scale_factor)) for e in edge_list]
+    return [(e[0], e[1], 1 + scale(e[2] - offset, scale_factor)) for e in edge_list]
 
 def assign_unit_weights(edge_list):
     """
@@ -360,4 +369,4 @@ if __name__ == '__main__':
         output_stream = sys.stdout
     print_graphml(output_stream, graph_tuple)
 
-#  [Last modified: 2018 04 12 at 14:52:41 GMT]
+#  [Last modified: 2018 04 12 at 22:58:30 GMT]
