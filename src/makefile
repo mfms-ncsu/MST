@@ -3,12 +3,12 @@
 ## $Id: makefile 258 2010-08-09 19:10:24Z tmp00512 $
 
 CC = gcc
-OPTIONS = -std=c99 -g -Wall -W -pedantic
+OPTIONS = -std=c99 -Wall -W -pedantic
 #OPTIONS = -std=c99 -Wall -W -O3 -pedantic -lm
 LINKER = gcc
-EXECUTABLES = prim kruskal ct pprim connect ctrr boruvka vprim D_Triangulation
+EXECUTABLES = prim kruskal ct pprim ctrr boruvka vprim D_Triangulation
 
-DFLAGS =
+DFLAGS = -g
 
 all: $(EXECUTABLES)
 

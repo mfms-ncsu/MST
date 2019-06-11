@@ -23,6 +23,15 @@ int seed;
 
 int num_comparisons = 0;
 
+void print_usage(char * prog_name) {
+    printf("Usage: %s INPUT_FILE OUTPUT_FILE REPORT_FILE\n", prog_name);
+    printf("       INPUT_FILE is a graph in gph format\n");
+    printf("       OUTPUT_FILE is a minimum spanning tree of the graph in gph format\n");
+    printf("       REPORT_FILE is opened in append mode - a csv line is added with\n");
+    printf("        graph_name, type, num_vertices, num_edges, runtime, num_comparisons"
+           ", current_time (GMT), seed, MST weight\n");
+}
+
 void time_stamp(char * msg)
 {
     printf("[%7.3f]  %s", (clock() - start_clock) / (double) CLOCKS_PER_SEC, msg );
@@ -197,6 +206,9 @@ long long pprim(GRAPH * g, GRAPH * MST)
     return res;
 }
 
+/**
+ * @deprecated - see graph.c
+ */
 void deal_comment(FILE * file)
 {
     char dummy[BUFFER_SIZE];
@@ -215,6 +227,10 @@ void deal_comment(FILE * file)
 
 int main ( int argc, char * argv[] )
 {
+    if ( argc < 4 ) {
+        print_usage(argv[0]);
+        return EXIT_FAILURE;
+    }
     const char * input_file_name = argv[1];
     const char * output_file_name = argv[2];
 
@@ -222,7 +238,6 @@ int main ( int argc, char * argv[] )
 
     time_stamp("Reading input file.\n");
     FILE * input_file = fopen( input_file_name, "r");
-    deal_comment(input_file);
     GRAPH * G = read_graph(input_file);
     GRAPH * MST = new_graph(G->num_verts, G->num_verts - 1);
 
@@ -239,17 +254,23 @@ int main ( int argc, char * argv[] )
     time_stamp("Done. Cleaning up.\n");
 
     double running_time = (exp_end_clock - exp_start_clock) / (double) CLOCKS_PER_SEC;
-    printf("total elapsed time : %7.3lf.\n",  running_time);
-    printf("total number of comparisons : %d.\n", num_comparisons);
-    printf("total weight : %lld.\n", res);
+    printf("total elapsed time: %7.3lf.\n",  running_time);
+    printf("total number of comparisons: %d.\n", num_comparisons);
+    printf("total weight: %lld.\n", res);
 
     FILE * report_file = fopen(argv[3], "a");
     const char * base_name = basename( argv[0] );
     char time_buffer[BUFFER_SIZE];
     time_t t = time(NULL);
     struct tm * tmp = gmtime(&t);
-    strftime(time_buffer, sizeof(time_buffer), "%T", tmp);
+    strftime(time_buffer, sizeof(time_buffer), "%F %T", tmp);
 
+    /**
+     * @todo need to harvest gtype somehow; no longer done for two reasons:
+     *         - deal_comment is deprecated
+     *         - nextgen and delaunay-triangulation don't have this
+     *           information in a comment
+     */
     fprintf( report_file, "%s,%s,%d,%d,%lf,%d,%s,%d,%lld\n",
              base_name, gtype,
              G->num_verts, G->num_edges,
@@ -261,13 +282,7 @@ int main ( int argc, char * argv[] )
     delete( G );
     delete( MST );
 
-
     return EXIT_SUCCESS;
 }
 
-
-
-
-
-
-/*  [Last modified: 2010 09 03 at 19:08:17 GMT] */
+/*  [Last modified: 2019 06 11 at 15:22:13 GMT] */

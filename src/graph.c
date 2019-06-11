@@ -87,42 +87,47 @@ void add_edge(GRAPH * g, vertex v_one, vertex v_two, edge_weight wt )
 
   // a macro INCIDENT_EDGE( v, i ) to retrieve the i-th incident edge of v
 
-   // read a graph from a .gph file (code for this is already in kruskal.c or
-   // any of the other algorithm implementations
+   // read a graph from a .gph file
 GRAPH * read_graph( FILE * fp )
 {
-  /*
-    Fix this so it reads comments before the g part and gives error messages
-    by line number (not so important)
-   */
     vertex n, v_one, v_two;
     edge m;
     edge_weight wt;
-    char str[STRING_LENGTH];
-    fscanf(fp, "%s", str);
-    if (strcmp(str, "c") == 0)
-    {
-        while (strcmp(str, "g") != 0) fscanf(fp, "%s", str);
+    char * line = NULL;
+    size_t len = 0;
+    ssize_t read;
+    int line_number = 0;
+    // read comments
+    while ( (read = getline(&line, &len, fp)) != EOF) {
+        line_number++;
+        printf("%d %zu %s", line_number, len, line);
+        if ( line[0] != 'c' ) break;
     }
-    else if (strcmp(str, "g") != 0)
-    {
-        puts("Error!");
+    if ( line[0] != 'g' ) {
+        printf("Error, line %d: expected line starting with 'g', got '%s'\n",
+               line_number, line);
         exit(0);
     }
-    fscanf(fp, "%d%d", &n, &m);
-    GRAPH * g = new_graph(n, m);
-    //for (edge i = 1; i <= m; i++)
-    while (true)
-    {
-        if (fscanf(fp, "%s", str) == EOF) break;
-        if (strcmp(str, "e") != 0)
-        {
-            puts("Error!");
-            exit(0);
-        }
-        fscanf(fp, "%d%d%d",&v_one, &v_two, &wt);
-        add_edge(g, v_one, v_two , wt);
+    if ( sscanf(line, "g %d %d", &n, &m) != 2 ) {
+        printf("Error, line %d: missing or malformed number of vertices or edges, line = '%s'\n",
+               line_number, line);
+        exit(0);
     }
+    GRAPH * g = new_graph(n, m);
+    while ((read = getline(&line, &len, fp)) != EOF) {
+        line_number++;
+        // process an edge; for now, lines not beginning with 'e' are ignored 
+        printf("%d %zu %s", line_number, len, line);
+        if ( line[0] == 'e' ) {
+            if ( sscanf(line, "e %d %d %d", &v_one, &v_two, &wt) != 3 ) {
+                printf("Error, line %d: edge information missing or malformed, line = '%s'\n",
+               line_number, line);
+                exit(0);
+            }
+            add_edge(g, v_one, v_two , wt);
+        }
+    }
+    free(line);
     return g;
 }
 
@@ -157,4 +162,4 @@ int main ()
 
 
 
-/*  [Last modified: 2010 08 11 at 20:35:26 GMT] */
+/*  [Last modified: 2019 06 11 at 14:01:11 GMT] */
