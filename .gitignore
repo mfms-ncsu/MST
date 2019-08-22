@@ -1,3 +1,15 @@
+# Mac
+.DS_Store
+
+# emacs, other backups
+*~
+\#*
+.bak
+
+# repository-specific
+*.gph
+*.graphml
+
 # Prerequisites
 *.d
 

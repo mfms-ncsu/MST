@@ -1,35 +1,37 @@
 #! /usr/bin/env python3
 
-## gph2graphml.py - translates from gph format, described below, to the
-# graphml format used by Galant. Nodes are given a position if that
-# information is provided in the original gph file. If it's missing, the
-# output can be used in any layout program that takes graphml input, e.g.,
-# Gephi, Galant, etc.  This program is a simple filter, translating from
-# standard input to standard output.
-#
-# $Id: gph2graphml.py 312 2015-04-30 14:13:07Z mfms $
-#
-# gph format is as follows:
-#
-#    c comment line 1
-#    ...
-#    c comment line k
-#
-#    g number_of_nodes number_of_edges
-#    n v_1 x_1 y_1
-#    ...
-#    n v_n x_n y_n
-#    e source_1 target_1 weight_1
-#    ...
-#    e source_m target_m weight_m
-#
-# v_1 through v_n are node numbers, typically 1 through n
-# x_i, y_i are x and y coordinates of v_i
-# the lines beginning with n may be missing if no geometric information is given
-# sources and targets are node numbers from the set {v_1,...,v_n}
-#
-# There is some convoluted logic to handle the (unlikely) case where some
-# but not all nodes have coordinates 
+"""
+translates from gph format, described below, to the
+graphml format used by Galant. Nodes are given a position if that
+information is provided in the original gph file. If it's missing, the
+output can be used in any layout program that takes graphml input, e.g.,
+Gephi, Galant, etc.  This program is a simple filter, translating from
+standard input to standard output.
+"""
+
+"""
+gph format is as follows:
+
+   c comment line 1
+   ...
+   c comment line k
+
+   g number_of_nodes number_of_edges
+   n v_1 x_1 y_1
+   ...
+   n v_n x_n y_n
+   e source_1 target_1 weight_1
+   ...
+   e source_m target_m weight_m
+
+v_1 through v_n are node numbers, typically 1 through n
+x_i, y_i are x and y coordinates of v_i
+the lines beginning with n may be missing if no geometric information is given
+sources and targets are node numbers from the set {v_1,...,v_n}
+
+There is some convoluted logic to handle the (unlikely) case where some
+but not all nodes have coordinates 
+"""
 
 import sys
 import argparse
@@ -369,4 +371,4 @@ if __name__ == '__main__':
         output_stream = sys.stdout
     print_graphml(output_stream, graph_tuple)
 
-#  [Last modified: 2018 04 12 at 22:58:30 GMT]
+#  [Last modified: 2019 08 22 at 16:09:41 GMT]

@@ -1,8 +1,0 @@
-file = open( "tmp", "w" )
-file.write( "line 1\n" )
-file.close()
-file_two = open( "tmp", "a" )
-file_two.write( "line 2\n" )
-file_two.close()
-file.write( "line 3\n" )
-file.close()
