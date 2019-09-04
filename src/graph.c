@@ -100,16 +100,15 @@ GRAPH * read_graph( FILE * fp )
     // read comments
     while ( (read = getline(&line, &len, fp)) != EOF) {
         line_number++;
-        printf("%d %zu %s", line_number, len, line);
         if ( line[0] != 'c' ) break;
     }
     if ( line[0] != 'g' ) {
-        printf("Error, line %d: expected line starting with 'g', got '%s'\n",
+        printf("*** ERROR, line %d: expected line starting with 'g', got '%s'\n",
                line_number, line);
         exit(0);
     }
     if ( sscanf(line, "g %d %d", &n, &m) != 2 ) {
-        printf("Error, line %d: missing or malformed number of vertices or edges, line = '%s'\n",
+        printf("*** ERROR, line %d: missing or malformed number of vertices or edges, line = '%s'\n",
                line_number, line);
         exit(0);
     }
@@ -117,10 +116,9 @@ GRAPH * read_graph( FILE * fp )
     while ((read = getline(&line, &len, fp)) != EOF) {
         line_number++;
         // process an edge; for now, lines not beginning with 'e' are ignored 
-        printf("%d %zu %s", line_number, len, line);
         if ( line[0] == 'e' ) {
             if ( sscanf(line, "e %d %d %d", &v_one, &v_two, &wt) != 3 ) {
-                printf("Error, line %d: edge information missing or malformed, line = '%s'\n",
+                printf("*** ERROR, line %d: edge information missing or malformed, line = '%s'\n",
                line_number, line);
                 exit(0);
             }
@@ -162,4 +160,4 @@ int main ()
 
 
 
-/*  [Last modified: 2019 06 11 at 14:01:11 GMT] */
+/*  [Last modified: 2019 09 04 at 00:17:15 GMT] */

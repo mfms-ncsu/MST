@@ -254,9 +254,9 @@ int main ( int argc, char * argv[] )
     time_stamp("Done. Cleaning up.\n");
 
     double running_time = (exp_end_clock - exp_start_clock) / (double) CLOCKS_PER_SEC;
-    printf("total elapsed time: %7.3lf.\n",  running_time);
-    printf("total number of comparisons: %d.\n", num_comparisons);
-    printf("total weight: %lld.\n", res);
+    printf("total elapsed time: %7.3lf\n",  running_time);
+    printf("total number of comparisons: %d\n", num_comparisons);
+    printf("total weight: %lld\n", res);
 
     FILE * report_file = fopen(argv[3], "a");
     const char * base_name = basename( argv[0] );
@@ -285,4 +285,4 @@ int main ( int argc, char * argv[] )
     return EXIT_SUCCESS;
 }
 
-/*  [Last modified: 2019 06 11 at 15:22:13 GMT] */
+/*  [Last modified: 2019 09 04 at 00:18:13 GMT] */
