@@ -1,7 +1,7 @@
 #! /usr/bin/env python3
 
 """
-gph2graphml.py - creates a modified version of a graph in gph format,
+   creates a modified version of a graph in gph format,
    described in a comment; the modified gph gives a weight
    instead of a position to each node;
    edge weights are retained as is, possibly modified if directed by a
@@ -262,4 +262,4 @@ if __name__ == '__main__':
         output_stream = sys.stdout
     print_modified(output_stream, graph_tuple)
 
-#  [Last modified: 2019 08 22 at 15:53:10 GMT]
+#  [Last modified: 2021 03 16 at 18:13:28 GMT]

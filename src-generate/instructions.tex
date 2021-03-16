@@ -1,13 +1,13 @@
 \documentclass{article}
-\usepackage{handout}
-\usepackage{csc505}
+\usepackage{myhandout}
+%\usepackage{csc505}
 
 \setlength{\oddsidemargin}{0.125in}
 \setlength{\textwidth}{6.5in}
 
 \begin{document}
 
-\HD{Instructions for using the random graph generator}
+\Header{Instructions for using the random graph generator programs}{}
 
 The following instructions apply to a Unix-based machine.
 If you have a Windows machine you may want to download Ubuntu or a similar implementation, or use the VCL facility (vcl.ncsu.edu).\\
@@ -25,9 +25,11 @@ distance between $(x_1,y_1)$ and $(x_2,y_2)$ is $\max(|x_1 - x_2|, |y_1 - y_2|)$
 Also the geometric distance uses ``wrap around'': the left and right edges of the square and the top and bottom ones coincide so
 that the surface is effectively a torus.
 
-Graphs have the following format:\\
+Graphs have the following format (called \texttt{gph}):\\
 \emph{Any number of lines having} \texttt{c} \emph{in the first column}\\
 \texttt{g} \emph{vertices} \emph{edges}\\
+\emph{if graphs are based on geometry, any number of lines of the form}\\
+\texttt{n} \emph{x-coordinate} \emph{y-coordinate}\\
 \emph{any number of lines of the form}\\
 \texttt{e} \emph{vertex-one} \emph{vertex-two} \emph{weight}\\
 You should ignore \emph{edges} in the \texttt{g} line: this is only an estimate in the case of geometric graphs and you should need only the number of vertices to initialize most data structures.
@@ -43,7 +45,7 @@ means for accomplishing this are not necessarily ``sound'' in the sense that
 all connected graphs of the given size are equally likely.
 
 Additional useful programs are listed below. For each of them you can get a brief usage message by running the program with no command-line arguments.
-With the exception of \verb+delauney-triangulation+, the programs are text filters, taking a graph file in the above format from standard input and
+With the exception of \verb+random_delaunay.py+, the programs are text filters, taking a graph file in the above format from standard input and
 printing a modified graph file to standard output.
 
 \begin{itemize}
@@ -55,11 +57,16 @@ output is the input graph with the list of edges randomly permuted.
 output is the input graph with weights changed so that they are integers
 ranging from 1 to a specified number.
 
-\item \verb+delauney-triangulation+:
-produces a Delauney triangulation with $n$ vertices, where n is given;
+\item
+\verb+../scripts/gph2graphml.py+:
+converts a \texttt{gph} file to the \texttt{graphml} format used by \texttt{Galant}; if node positions are not specified in the \texttt{gph} file they are assigned randomly; there are optional arguments -- use the \verb+-h+ option to find out more.
+
+\item \verb+random_delaunay.py+:
+produces a Delaunay triangulation with $n$ vertices, where n is given;
 the triangulation is based on $n$ randomly chosen integer
 points in an $M \times M$
 square, where $M$ is half of the maximum possible integer (half because otherwise distances between points might be larger than the largest integer).
+There are several options (use \verb+-h+ to get a list), including the ability to create duals of the resulting planar graphs. In order to get graphs in the desired format, use \verb+-f gph+.
 
 \end{itemize}
 
