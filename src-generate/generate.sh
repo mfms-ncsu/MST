@@ -4,7 +4,7 @@
 # - fixes the number of edges in the header for geometric graphs
 # - creates an output file with a standardized name
 #   of the form tt_nnnnn_mmmmm_ss_wwww.gph
-#   where tt is the type (rn, ge, or gw)
+#   where tt is the type (rn, gm, or gw)
 #         nnnnn is the number of nodes (with leading 0's if less than 10000)
 #         mmmmm is the number of edges
 #         ss is the seed
@@ -17,7 +17,7 @@
 usage() {
     echo "$1 TYPE NODES EDGES SEED [ MAX_WEIGHT ]"
     echo " creates a random graph with the given number of nodes and edges"
-    echo " TYPE is one of rn (random), ge (geometric), or gw (geometric with wraparound)"
+    echo " TYPE is one of rn (random), gm (geometric), or gw (geometric with wraparound)"
     echo " MAX_WEIGHT (optional) is the desired maximum edge weight"
 }
 
@@ -56,7 +56,7 @@ executable=$script_directory/nextgen
 # convert abbreviation for graph type into one that nextgen understands
 if [ $graph_type = "rn" ]; then
     graph_type=random
-elif [ $graph_type = "ge" ]; then
+elif [ $graph_type = "gm" ]; then
     graph_type=geometric
 elif [ $graph_type = "gw" ]; then
     graph_type=geo_wrap
@@ -80,7 +80,7 @@ else
     num_edges=`grep '^e[[:space:]]' $temp_file | wc | awk '{print $1}'`
     num_nodes=`grep '^g[[:space:]]' $temp_file | awk '{print $2}'`
     sed "s/^g[[:space:]][0-9]*[[:space:]][0-9]*/g $num_nodes $num_edges/" $temp_file > $out_file
-    #rm $temp_file
+    rm $temp_file
 fi
 
-#  [Last modified: 2021 03 26 at 01:07:11 GMT]
+#  [Last modified: 2021 03 26 at 13:37:08 GMT]

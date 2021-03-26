@@ -27,7 +27,11 @@ Instead of sending the output directly to a file, you can filter it first to put
 \texttt{./nextgen \emph{type} \emph{vertices} \emph{edges} \emph{seed}
 | ./normalize\_weights \emph{max\_weight}
 > \emph{output-file-name}}\\
-you will get a graph whose edge weights are integers in the range $[1,max\_weight]$. 
+you will get a graph whose edge weights are integers in the range $[1,max\_weight]$.
+
+Geometric (and geo\_wrap) graph generation is problematic in two ways: (i)~the number of edges in the generated graph can be much different from what was requested; and (ii)~the generated graph may not be connected. Output to stderr gives information about actual number of edges and number of components both before and after the program adds extra edges in an effort to mitigate~(ii).
+
+The script \texttt{generate.sh} (run it with no arguments for instructions) calls \texttt{nextgen} and performs two useful tasks: (a)~the number of edges in the file header for geometric and geo\_wrap graphs is corrected to reflect the true number of edges; and (b)~the output is sent to a file with a standardized name that reflects how the graph was generated.
 
 Graphs have the following format (called \texttt{gph}):\\
 \emph{Any number of lines having} \texttt{c} \emph{in the first column}\\
