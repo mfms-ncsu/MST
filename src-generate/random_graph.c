@@ -44,9 +44,10 @@
 #include "time.h"
 
 /**
- * maximum edge weight
+ * maximum edge weight, to be calculated based on number of vertices
+ * to guarantee no overflow for a minimum spanning tree or path
  */
-#define MAX_WEIGHT 10000
+static long max_weight;
 
 /**
  * maximumum number of collisions; to prevent thrashing in case of very dense
@@ -207,13 +208,16 @@ static size_t bit_vector_length;
 
 /**
  * @brief Constructs a random *connected* graph: edges are chosen randomly
- * and given uniformly random weights in the range [0,MAX_WEIGHT-1];
+ * and given uniformly random weights in the range [0,max_weight-1];
  * connectivity is ensured by constructing an initial spanning tree.
  *
  * @param num_verts number of vertices
  * @param num_edges number of edges
  */
 void random_graph( uint num_verts, uint num_edges ) {
+    /* guarantee that no MST nor shortest path will have total weight
+       exceeding INT_MAX */
+    max_weight = (long) (LONG_MAX / (double) num_verts) + 1;
   uint collisions = 0;     /*< Number of collisions during hashing  */
 
   // ensure that the graph is at least a tree
@@ -291,7 +295,7 @@ void random_graph( uint num_verts, uint num_edges ) {
       uint v_one = (uint) genrand_int32() % num_verts + 1;
       uint v_two = (uint) genrand_int32() % num_verts + 1;
       if ( v_one == v_two ) continue;
-      int weight = genrand_int32() % MAX_WEIGHT;
+      long weight = genrand_int31() % max_weight;
       bool success = write_edge( v_one, v_two, weight, false );
       if ( success ) {
         edges_left--;
@@ -386,7 +390,7 @@ void create_initial_tree( uint num_vertices ) {
   // weight for the corresponding edge.
   for ( uint v = 2; v <= num_vertices; v++ ) {
     uint w = (genrand_int32() % (v - 1)) + 1;
-    int weight = genrand_int32() % MAX_WEIGHT;
+    long weight = genrand_int31() % max_weight;
     write_edge( v, w, weight, true );
   }
 }
@@ -434,5 +438,4 @@ unsigned long polynomial_hash( const char * start_ptr,
   return hash_value % range_size;
 }
 
-
-/*  [Last modified: 2018 01 27 at 19:00:44 GMT] */
+/*  [Last modified: 2021 03 26 at 15:53:33 GMT] */

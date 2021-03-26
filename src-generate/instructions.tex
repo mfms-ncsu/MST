@@ -22,6 +22,7 @@ To generate a graph, do\\
 Weights are random for random graphs and based on distance for geometric graphs.
 Distance in geometric graphs is computed using the ``infinity norm'':
 distance between $(x_1,y_1)$ and $(x_2,y_2)$ is $\max(|x_1 - x_2|, |y_1 - y_2|)$.
+The weights can be very large but are guaranteed to be small enough so that the total weight of a minimum spanning tree or a path will never exceed \texttt{LONG\_MAX}, the size of the maximum positive integer on most machines ($2^{31}-1$).
 
 Instead of sending the output directly to a file, you can filter it first to put edge weights in a given range. If you do\\
 \texttt{./nextgen \emph{type} \emph{vertices} \emph{edges} \emph{seed}
@@ -40,7 +41,7 @@ Graphs have the following format (called \texttt{gph}):\\
 \texttt{n} \emph{x-coordinate} \emph{y-coordinate}\\
 \emph{any number of lines of the form}\\
 \texttt{e} \emph{vertex-one} \emph{vertex-two} \emph{weight}\\
-You should ignore \emph{edges} in the \texttt{g} line: this is only an estimate in the case of geometric graphs and you should need only the number of vertices to initialize most data structures.
+The \emph{edges} in the \texttt{g} line is only an estimate in the case of geometric graphs, but will be exact if the \texttt{generate.sh} wrapper is used.
 Each \texttt{e} line represents an edge between two numbered vertices.
 
 \emph{\textbf{Caution:}

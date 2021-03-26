@@ -149,12 +149,14 @@ int main( int argc, char **argv ) {
     }
 
     if ( ! success ) {
-      printf( "Geometric graph is not connected: vertices = %u edges = %u\n",
-              num_verts, num_edges );
-      return EXIT_FAILURE;
+        fprintf(stderr,
+                "*** WARNING: geometric graph is not connected:\n"
+                "             vertices = %u, desired edges = %u ***\n",
+              num_verts, num_edges);
+        return EXIT_FAILURE;
     }
 
-    printf( "Graph generation done\n" );
+    fprintf(stderr, "+++ graph generation successful +++\n" );
 #ifdef DIRECT_INPUT
     runningtime = start_mst();
     if ( ofname != NULL )
@@ -183,4 +185,4 @@ int main( int argc, char **argv ) {
 /*          (clock() - start_clock) / (double) CLOCKS_PER_SEC, message); */
 /* } */
 
-/*  [Last modified: 2021 03 26 at 00:54:42 GMT] */
+/*  [Last modified: 2021 03 26 at 15:49:05 GMT] */

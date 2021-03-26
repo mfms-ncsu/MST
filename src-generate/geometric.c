@@ -14,9 +14,11 @@
  * If compiled with DIRECT_INPUT, rather than writing the graph to a file,
  * it will push the data directly into a graph algorithm.
  *
- * @todo need to reexamine the use of DIRECT_INPUT and consider using graph.[ch]
- *
- * $Id: geometric.c 273 2010-08-11 21:26:03Z mfms $
+ * @todo reexamine the use of DIRECT_INPUT and consider using graph.[ch]
+ * @todo the mechanism for adding extra edges to guarantee
+ * connectivity is arcane and does not work
+ * @todo would be better to use Euclidian distance rather than the
+ * infinity norm
  */
 
 #include <stdio.h>
@@ -283,16 +285,16 @@ bool geometric_graph( uint num_verts, uint num_edges ) {
   add_all_edges();
   uint components = get_number_of_sets();
   fprintf( stderr, "\n");
-  fprintf( stderr, "** Number of regular edges = %u\n", actual_number_of_edges );
-  fprintf( stderr, "** Number of components before extra edges = %u\n", components );
+  fprintf( stderr, "- Number of regular edges = %u\n", actual_number_of_edges );
+  fprintf( stderr, "- Number of components before extra edges = %u\n", components );
 
   add_extra_edges();
 
   components = get_number_of_sets();
   fprintf(stderr, "\n");
-  fprintf( stderr, "** Number of edges after extra edges = %u\n",
+  fprintf( stderr, "- Number of edges after extra edges = %u\n",
           actual_number_of_edges );
-  fprintf( stderr, "** Number of components after extra edges  = %u\n", components );
+  fprintf( stderr, "- Number of components after extra edges  = %u\n", components );
 
   fprintf( stderr, "Done adding edges\n" );
   delete_sets();
@@ -657,4 +659,4 @@ static void delete_sets( void ) {
   free( ufset );
 }
 
-/*  [Last modified: 2021 03 26 at 00:53:13 GMT] */
+/*  [Last modified: 2021 03 26 at 15:40:46 GMT] */
