@@ -72,15 +72,14 @@ static void normalize_edges( GRAPH * g, double normalization_factor ) {
 }
 
 int main( int argc, char * argv[] ) {
-  if ( argc != 3 ) {
-    printf( "Usage: %s desired_max_weight seed < input > output\n", argv[0] );
-    printf( " the seed is used to perturb weights to make them different, if needed\n" );
+  if ( argc != 2 ) {
+    printf( "Usage: %s desired_max_weight < input > output\n", argv[0] );
     exit( 1 );
   }
 
   unsigned long desired_max_value = strtoul( argv[1], NULL, 10 );
-  int seed = atoi( argv[2] );
-  init_genrand( seed );
+  /* int seed = atoi( argv[2] ); */
+  /* init_genrand( seed ); */
 
   // save first comment (info about graph used by heuristics)
   char first_line[ BUFFER_SIZE ];
@@ -103,4 +102,4 @@ int main( int argc, char * argv[] ) {
   delete( g );
 }
 
-/*  [Last modified: 2015 05 15 at 01:19:09 GMT] */
+/*  [Last modified: 2021 03 25 at 21:02:58 GMT] */

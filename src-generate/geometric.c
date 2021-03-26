@@ -258,11 +258,11 @@ bool geometric_graph( uint num_verts, uint num_edges ) {
   else outfile = stdout;
   char * type_string = "geometric";
   char * wrap_around_string = "";
-  if ( ! wrap_around ) {
-    type_string = "geo_bound";
-    wrap_around_string = " no";
+  if ( wrap_around ) {
+    type_string = "geo_wrap";
+    wrap_around_string = " with wraparound";
   }
-  fprintf( outfile, "c random geometric graph with%s wrap around: %u vertices, %u (desired) edges,"
+  fprintf( outfile, "c random geometric graph%s: %u vertices, %u (desired) edges,"
              " seed = %d\n",
            wrap_around_string, num_verts, num_edges, seed );
   fprintf(outfile, "c created by 'nextgen %s %u %u %d'",
@@ -657,4 +657,4 @@ static void delete_sets( void ) {
   free( ufset );
 }
 
-/*  [Last modified: 2018 01 27 at 19:19:09 GMT] */
+/*  [Last modified: 2021 03 26 at 00:53:13 GMT] */

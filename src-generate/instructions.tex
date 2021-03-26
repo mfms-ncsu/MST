@@ -14,16 +14,20 @@ If you have a Windows machine you may want to download Ubuntu or a similar imple
 After unzipping, simply do \texttt{make}.\\
 To generate a graph, do\\
 \texttt{./nextgen \emph{type} \emph{vertices} \emph{edges} \emph{seed}
-| ./permute-edges \emph{seed} > \emph{output-file-name}}\\
-\emph{type} is \texttt{random} (edges selected completely at random) or \texttt{geometric} (vertices are points on the plane, connected by an edge if they are within a given distance of each other; distance is calculated so as to approximate the desired number of edges)\\
+> \emph{output-file-name}}\\
+\emph{type} is \texttt{random} (edges selected completely at random) or \texttt{geometric} (vertices are integer points inside a large square, connected by an edge if they are within a given distance of each other; distance is calculated so as to approximate the desired number of edges), or geo\_wrap (vertices near the boundary of the square are connected with ones near the opposite boundary -- a wraparound)\\
 \emph{vertices} and \emph{edges} are the number of vertices and edges, respectively\\
-\emph{seed} is a random number seed (any integer will do and it need not be the same in both places)
+\emph{seed} is a random number seed (any integer will do and it need not be the same in both places).
 
 Weights are random for random graphs and based on distance for geometric graphs.
 Distance in geometric graphs is computed using the ``infinity norm'':
 distance between $(x_1,y_1)$ and $(x_2,y_2)$ is $\max(|x_1 - x_2|, |y_1 - y_2|)$.
-Also the geometric distance uses ``wrap around'': the left and right edges of the square and the top and bottom ones coincide so
-that the surface is effectively a torus.
+
+Instead of sending the output directly to a file, you can filter it first to put edge weights in a given range. If you do\\
+\texttt{./nextgen \emph{type} \emph{vertices} \emph{edges} \emph{seed}
+| ./normalize\_weights \emph{max\_weight}
+> \emph{output-file-name}}\\
+you will get a graph whose edge weights are integers in the range $[1,max\_weight]$. 
 
 Graphs have the following format (called \texttt{gph}):\\
 \emph{Any number of lines having} \texttt{c} \emph{in the first column}\\

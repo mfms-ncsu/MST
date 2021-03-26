@@ -60,7 +60,7 @@ static FILE *reportfile;			/*< The file to save report data. */
 #endif
 
 uint seed;               /*< User-chosen random seed. */
-char *ofname;                   /*< The output filename. */
+char *ofname;                   /*< The output filename. (NULL if stdout) */
 uint num_verts;                 /*< Number of vertices. */
 uint num_edges;                 /*< Number of edges. */
 /** actual number of edges when the graph has been generated 
@@ -77,21 +77,26 @@ uint actual_number_of_edges = 0;
 bool handle_args( int argc, char **argv )
 {
   /* Checking for command line parameters. */
-  if ( argc == 6 ) {
-    sscanf( argv[2], "%u", &num_verts );
-    sscanf( argv[3], "%u", &num_edges );
-    sscanf( argv[4], "%u", &seed );
-    ofname = argv[5];
-  }
-  else {
-    const char * from_where = argv[0];
-    fprintf( stderr, "Usage: %s TYPE n m s OFILE\n", from_where );
-    fprintf( stderr, " where TYPE = random, geometric or geo_bound, n = # vertices, \n");
-    fprintf( stderr, " m = # edges, s = seed, OFILE = output filename\n" );
-    fprintf( stderr, " Note: geo_bound is geometric without wraparound\n" );
-    return false;
-  }
-  return true;
+    if ( argc < 5 || argc > 6 ) {
+        const char * from_where = argv[0];
+        fprintf( stderr, "Usage: %s TYPE n m s OFILE\n", from_where );
+        fprintf( stderr, " where TYPE = random, geometric or geo_wrap, n = # vertices, \n");
+        fprintf( stderr, " m = # edges, s = seed, OFILE = output filename\n" );
+        fprintf( stderr, " geo_wrap is geometric with wraparound (nodes close to a boundary connect with those on opposite side)\n" );
+        return false;
+    }
+    else {
+        sscanf( argv[2], "%u", &num_verts );
+        sscanf( argv[3], "%u", &num_edges );
+        sscanf( argv[4], "%u", &seed );
+        if ( argc == 6 ) {
+            ofname = argv[5];
+        }
+        else {
+            ofname = NULL;
+        }
+    }
+    return true;
 }
 
 /**
@@ -131,11 +136,11 @@ int main( int argc, char **argv ) {
 	if ( strcmp(argv[1], "random" ) == 0 ) {
       random_graph( num_verts, num_edges );
     }
-    else if ( strcmp(argv[1], "geometric" ) == 0 ) {
+    else if ( strcmp(argv[1], "geo_wrap" ) == 0 ) {
       wrap_around = true;
       success = geometric_graph( num_verts, num_edges );
     }
-    else if ( strcmp(argv[1], "geo_bound" ) == 0 ) {
+    else if ( strcmp(argv[1], "geometric" ) == 0 ) {
       wrap_around = false;
       success = geometric_graph( num_verts, num_edges );
     }
@@ -178,4 +183,4 @@ int main( int argc, char **argv ) {
 /*          (clock() - start_clock) / (double) CLOCKS_PER_SEC, message); */
 /* } */
 
-/*  [Last modified: 2018 01 27 at 18:57:47 GMT] */
+/*  [Last modified: 2021 03 26 at 00:54:42 GMT] */

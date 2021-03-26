@@ -2,9 +2,9 @@ These are programs and scripts for generating four different types of graphs ori
 
 random - completely random
 
-geometric - vertices are random points in a unit square, edges are between vertices that are within distance d from each other, using the infinity norm: d(p_1,p_2) = max( |p_1.x - p_2.x|, |p_1.y - p_2.y| ); wrap-around is taken into account, so that, for example, points close to the bottom boundary can be close to those near the top boundary
+geometric - vertices are random points in a unit square, edges are between vertices that are within distance d from each other, using the infinity norm: d(p_1,p_2) = max(|p_1.x - p_2.x|, |p_1.y - p_2.y|)
 
-geo_bound - like geometric without the wraparound
+geo_wrap - like geometric but with wraparound, i.e., points near the bottom boundary are treated as close to those near the top boundary; and those near the left are close to those near the right
 
 Delaunay triangulations - vertices are points in a unit square; edges form triangles; no point is inside the "circumcircle" of any triangle, i.e., the circle that includes all three triangle points
 
