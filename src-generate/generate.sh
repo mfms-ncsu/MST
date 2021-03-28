@@ -14,84 +14,122 @@
 # ASSUME that the nextgen program is in the same directory as this script
 #                 and normalize_weights as well if MAX_WEIGHT argument is used
 
+# max number of attempts is MAX_ATTEMPT_MULTIPLIER * number of instances requested
+MAX_ATTEMPT_MULTIPLIER=3
+# minimum number of attempts to achieve number of instances requested; overrides the multiplier
+MIN_ATTEMPTS=50
+
 usage() {
-    echo "$1 TYPE NODES EDGES SEED [ MAX_WEIGHT ]"
-    echo " creates a random graph with the given number of nodes and edges"
+    echo "$1 [ NUMBER_OF_INSTANCES ] TYPE NODES EDGES STARTING_SEED [ MAX_WEIGHT ]"
+    echo " creates random graphs with the given number of nodes and edges"
+    echo " NUMBER_OF_INSTANCES is the number of graphs created, an integer (=1 if absent)"
     echo " TYPE is one of rn (random), gm (geometric), or gw (geometric with wraparound)"
+    echo " NODES and EDGES are number of nodes and edges, respectively"
+    echo " STARTING_SEED is the random seed of the first (attempted) instance"
+    echo "               remaining seeds are consecutive integers after that"
     echo " MAX_WEIGHT (optional) is the desired maximum edge weight"
-    echo "*** Graph generation will fail if, for example, a geometric graph is not connected;"
+    echo "*** Individual graph generation may fail if a geometric graph is not connected;"
     echo "    in that case, there is an appropriate error message."
-    echo 'Use $? after a run to test for success (= 0 if okay) when part of a larger script.' 
+    echo "    The script keeps trying until enough graphs are generated or it decides to give up."
+    echo "    Current limits are $MAX_ATTEMPT_MULTIPLIER * NUMBER_OF_INSTANCES"
+    echo "    or $MIN_ATTEMPTS, whichever comes *last*."
 }
 
-if [ $# -lt 4 ] || [ $# -gt 5 ]; then
+
+
+if [ $# -lt 4 ] || [ $# -gt 6 ]; then
     usage $0
     exit 1
 fi
 
+if [[ $1 =~ [0-9] ]]; then
+    num_instances=$1
+    shift
+else
+    num_instances=1
+fi
+
 graph_type=$1
 shift
-nodes=$1
+num_nodes=$1
 shift
-edges=$1
+num_edges=$1
 shift
-seed=$1
+starting_seed=$1
 shift
 if [ $# -ne 0 ]; then
     max_weight=$1
+    unnormalized_file=yy-$$.gph
 else
     max_weight=0
 fi
 
-temp_file=$$.gph
-node_string=`echo $nodes | awk '{printf "%05d",$1}'`
-edge_string=`echo $edges | awk '{printf "%05d",$1}'`
-seed_string=`echo $seed | awk '{printf "%0d",$1}'`
-weight_string=`echo $max_weight | awk '{printf "%04d",$1}'`
-
-out_file=${graph_type}_${node_string}_${edge_string}_${seed_string}_${weight_string}.gph
+temp_file=zz-$$.gph
 
 # make sure the nextgen is gotten from the script directory,
 # in case the script is called from elsewhere
 script_directory=${0%/*}
 executable=$script_directory/nextgen
+normalize=$script_directory/normalize-weights
 
 # convert abbreviation for graph type into one that nextgen understands
 if [ $graph_type = "rn" ]; then
-    graph_type=random
+    nextgen_type=random
 elif [ $graph_type = "gm" ]; then
-    graph_type=geometric
+    nextgen_type=geometric
 elif [ $graph_type = "gw" ]; then
-    graph_type=geo_wrap
+    nextgen_type=geo_wrap
 else
     echo "unknown graph type $graph_type"
     exit 1
 fi
 
-if [ $max_weight -gt 0 ]; then
-    normalize=$script_directory/normalize-weights
-    $executable $graph_type $nodes $edges $seed | $normalize $max_weight > $temp_file
-    if [ $? -ne 0 ]; then
-        echo "*** Graph generation failed *** - intermediate file is $temp_file"
-        exit 1
-    fi
-else
-    $executable $graph_type $nodes $edges $seed > $temp_file
-    if [ $? -ne 0 ]; then
-        echo "*** Graph generation failed *** - intermediate file is $temp_file"
-        exit 1
-    fi
+node_string=`echo $num_nodes | awk '{printf "%05d",$1}'`
+weight_string=`echo $max_weight | awk '{printf "%04d",$1}'`
+
+max_attempts=$((MAX_ATTEMPT_MULTIPLIER * $num_instances))
+if [ $max_attempts -lt $MIN_ATTEMPTS ]; then
+    max_attempts=$MIN_ATTEMPTS
 fi
 
-if [ $graph_type = "random" ]; then
-    mv $temp_file $out_file
-else
-    # geometric: need to fix number of edges
-    # count lines that begin with e followed by a space
-    num_edges=`grep '^e[[:space:]]' $temp_file | wc | awk '{print $1}'`
-    num_nodes=`grep '^g[[:space:]]' $temp_file | awk '{print $2}'`
-    sed "s/^g[[:space:]][0-9]*[[:space:]][0-9]*/g $num_nodes $num_edges/" $temp_file > $out_file
-    rm $temp_file
-fi
+attempts=0
+successful_attempts=0
+seed=$starting_seed
+until [[ $successful_attempts -ge $num_instances ]] || [[ $attempts -gt $max_attempts ]]; do
+    attempts=$((attempts + 1))
+    edge_string=`echo $num_edges | awk '{printf "%05d",$1}'`
+    seed_string=`echo $seed | awk '{printf "%0d",$1}'`
+    $executable $nextgen_type $num_nodes $num_edges $seed > $temp_file
+    success=$?
+    if [ $success -gt 1 ]; then
+        # nextgen returned a value that indicates no attempt is going to succeed
+        echo "*** Aborted - see message from program ***"
+        exit $success
+    fi
+    if [ $success -eq 0 ] && [ $max_weight -gt 0 ]; then
+        mv $temp_file $unnormalized_file
+        $normalize $max_weight < $unnormalized_file > $temp_file
+        rm $unnormalized_file
+    fi
+    if [ $success -eq 0 ]; then
+        out_file=${graph_type}_${node_string}_${edge_string}_${weight_string}_${seed_string}.gph
+        if [ $graph_type = "random" ]; then
+            mv $temp_file $out_file
+        else
+            # geometric: need to fix number of edges and revise file name
+            # count lines that begin with e followed by a space
+            num_edges=`grep '^e[[:space:]]' $temp_file | wc | awk '{print $1}'`
+            edge_string=`echo $num_edges | awk '{printf "%05d",$1}'`
+            out_file=${graph_type}_${node_string}_${edge_string}_${weight_string}_${seed_string}.gph
+            sed "s/^g[[:space:]][0-9]*[[:space:]][0-9]*/g $num_nodes $num_edges/" $temp_file > $out_file
+            rm $temp_file
+        fi
+        echo "successfully created graph in $out_file"
+        successful_attempts=$((successful_attempts + 1))
+    fi
+    seed=$((seed + 1))
+done
 
-#  [Last modified: 2021 03 28 at 13:38:27 GMT]
+echo "### Created $num_instances instances in $attempts attempts ###"
+
+#  [Last modified: 2021 03 28 at 23:28:57 GMT]

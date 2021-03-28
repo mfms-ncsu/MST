@@ -48,6 +48,9 @@
 /** maximum length of a file name */
 #define NAME_LENGTH 511
 
+/** return value if too many edges */
+#define TOO_MANY_EDGES 2
+
 #ifndef DIRECT_INPUT
 
 FILE *outfile;				/*< The output file for storing a random graph */
@@ -113,7 +116,7 @@ bool handle_args( int argc, char **argv )
  * option.
  */
 int main( int argc, char **argv ) {
-	if ( ! handle_args( argc, argv ) )
+    if ( ! handle_args( argc, argv ) )
       return EXIT_FAILURE;
 
     // abort if number of edges if more than C(n,2) and issue warning if
@@ -121,9 +124,10 @@ int main( int argc, char **argv ) {
     unsigned long long int max_edges =
       (unsigned long long int) num_verts * (num_verts - 1) / 2;
     if ( num_edges >  max_edges ) {
-      printf( "Too many edges; maximum number = %llu\n",
-              max_edges );
-      abort();
+        fprintf(stderr, "Too many edges requested, %u; maximum possible number"
+                " for %u vertices = %llu\n",
+                num_edges, num_verts, max_edges);
+        return TOO_MANY_EDGES;
     }
     if ( num_edges < num_verts - 1 ) {
       printf( "Warning: Number of edges < number of vertices - 1\n" );
@@ -185,4 +189,4 @@ int main( int argc, char **argv ) {
 /*          (clock() - start_clock) / (double) CLOCKS_PER_SEC, message); */
 /* } */
 
-/*  [Last modified: 2021 03 26 at 15:49:05 GMT] */
+/*  [Last modified: 2021 03 28 at 23:32:29 GMT] */
