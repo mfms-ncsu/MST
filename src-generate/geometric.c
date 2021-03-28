@@ -457,7 +457,7 @@ static void add_all_edges( void ) {
 
       // calculate 2-D indexes of four neighboring squares
       uint down_i = (square_i + 1) % grid_dimension;
-      uint left_j 
+      uint left_j
         = (square_j + grid_dimension - 1) /* must be positive */
         % grid_dimension;
       uint right_j = (square_j + 1) % grid_dimension;
@@ -659,4 +659,4 @@ static void delete_sets( void ) {
   free( ufset );
 }
 
-/*  [Last modified: 2021 03 26 at 15:40:46 GMT] */
+/*  [Last modified: 2021 03 26 at 19:46:38 GMT] */

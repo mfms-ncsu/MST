@@ -19,6 +19,9 @@ usage() {
     echo " creates a random graph with the given number of nodes and edges"
     echo " TYPE is one of rn (random), gm (geometric), or gw (geometric with wraparound)"
     echo " MAX_WEIGHT (optional) is the desired maximum edge weight"
+    echo "*** Graph generation will fail if, for example, a geometric graph is not connected;"
+    echo "    in that case, there is an appropriate error message."
+    echo 'Use $? after a run to test for success (= 0 if okay) when part of a larger script.' 
 }
 
 if [ $# -lt 4 ] || [ $# -gt 5 ]; then
@@ -68,8 +71,16 @@ fi
 if [ $max_weight -gt 0 ]; then
     normalize=$script_directory/normalize-weights
     $executable $graph_type $nodes $edges $seed | $normalize $max_weight > $temp_file
+    if [ $? -ne 0 ]; then
+        echo "*** Graph generation failed *** - intermediate file is $temp_file"
+        exit 1
+    fi
 else
     $executable $graph_type $nodes $edges $seed > $temp_file
+    if [ $? -ne 0 ]; then
+        echo "*** Graph generation failed *** - intermediate file is $temp_file"
+        exit 1
+    fi
 fi
 
 if [ $graph_type = "random" ]; then
@@ -83,4 +94,4 @@ else
     rm $temp_file
 fi
 
-#  [Last modified: 2021 03 26 at 13:37:08 GMT]
+#  [Last modified: 2021 03 28 at 13:38:27 GMT]

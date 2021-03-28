@@ -1,6 +1,5 @@
 \documentclass{article}
 \usepackage{myhandout}
-%\usepackage{csc505}
 
 \setlength{\oddsidemargin}{0.125in}
 \setlength{\textwidth}{6.5in}
@@ -32,7 +31,7 @@ you will get a graph whose edge weights are integers in the range $[1,max\_weigh
 
 Geometric (and geo\_wrap) graph generation is problematic in two ways: (i)~the number of edges in the generated graph can be much different from what was requested; and (ii)~the generated graph may not be connected. Output to stderr gives information about actual number of edges and number of components both before and after the program adds extra edges in an effort to mitigate~(ii).
 
-The script \texttt{generate.sh} (run it with no arguments for instructions) calls \texttt{nextgen} and performs two useful tasks: (a)~the number of edges in the file header for geometric and geo\_wrap graphs is corrected to reflect the true number of edges; and (b)~the output is sent to a file with a standardized name that reflects how the graph was generated.
+The script \texttt{generate.sh} (run it with no arguments for instructions) calls \texttt{nextgen} and performs three useful tasks: (a)~the number of edges in the file header for geometric and geo\_wrap graphs is corrected to reflect the true number of edges; (b)~generation is terminated if a geometric or geo\_wrap graph is not connected; and (c)~the output is sent to a file with a standardized name that reflects how the graph was generated. The graph types for the script are abbreviations: \texttt{rn} for random, \texttt{gm} for geometric, and \texttt{gw} for geo\_wrap.
 
 Graphs have the following format (called \texttt{gph}):\\
 \emph{Any number of lines having} \texttt{c} \emph{in the first column}\\
