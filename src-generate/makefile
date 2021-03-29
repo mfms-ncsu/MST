@@ -15,7 +15,7 @@ FLAGS = -std=c99 -g -Wall -W -pedantic
 # example, replace the ... with -DDEBUG
 DFLAGS =
 
-EXECUTABLES = nextgen permute-edges normalize-weights delauney-triangulation
+EXECUTABLES = nextgen permute-edges normalize-weights # delauney-triangulation
 
 all: $(EXECUTABLES)
 

@@ -20,6 +20,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdlib.h>
+#include <math.h>
 
 /**
  * @return original_value * normalization_factor; both original value and
@@ -29,7 +30,7 @@
 static int normalize( int original_value, double normalization_factor ) {
   double normalized_value = ((double) original_value + genrand_real2())
       * normalization_factor;
-    return (int) normalized_value;
+  return (int) ceil(normalized_value);
 }
 
 /**
@@ -102,4 +103,4 @@ int main( int argc, char * argv[] ) {
   delete( g );
 }
 
-/*  [Last modified: 2021 03 25 at 21:02:58 GMT] */
+/*  [Last modified: 2021 03 29 at 16:04:45 GMT] */
