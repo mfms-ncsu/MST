@@ -36,13 +36,13 @@ void time_stamp(char * msg)
 }
 
 // information about the heap
-vertex * pos = NULL;
+size_t * pos = NULL;
 vertex * heap = NULL;
-vertex len = 0;
+size_t len = 0;
 
 // information for Prim's algorithm
 vertex * pre = NULL; 
-int * val = NULL;
+edge_weight * val = NULL;
 
 // heap[] stands for the binary *minimum* heap organized in an array 1..n
 //        it's a map from heap # to vertex #
@@ -56,7 +56,7 @@ int * val = NULL;
 #ifdef DEBUG
 static void print_heap( void ) {
   printf( " -- The heap:\n" );
-  for ( int i = 1; i <= len; i++ ) {
+  for ( size_t i = 1; i <= len; i++ ) {
     printf("   %d %d\n", i, heap[i] );
   }
 }
@@ -65,7 +65,7 @@ static void print_heap( void ) {
 /**
  * decreases key by sifting a vertex up in the heap
  */
-void dec_key( vertex x ) {
+void dec_key(vertex x) {
   int current = pos[x];
   int parent = current >> 1;
 #ifdef DEBUG
@@ -108,36 +108,43 @@ void insert( vertex v ) {
 #endif
 }
 
-vertex get_min ()
-{
+/**
+ * @return minimum distance (val) vertex in the heap
+ * and rearrange the heap as needed
+ */
+vertex get_min() {
     if ( len < 1 ) return 0;
-    vertex tmp = heap[1], p =1, q = 2, r = heap[len--];
-    while (q <= len)
-    {
-        if (q < len)
-        {
+    vertex min_vertex = heap[1];
+    size_t parent = 1;
+    size_t child = 2;
+    vertex last = heap[len--];
+    while ( child <= len ) {
+        if ( child < len ) {
             num_comparisons++;
-            if (val[heap[q + 1]] < val[heap[q]]) q++;
+            // choose smaller child
+            if ( val[heap[child + 1]] < val[heap[child]] ) child++;
         }
         num_comparisons++;
-        if (val[heap[q]] < val[r])
-        {
-            pos[heap[q]] = p;
-            heap[p] = heap[q];
-            p = q;
-            q = p << 1;
-
+        // if child is smaller than last, move child to parent
+        // position, else quit - the correct position for last is parent
+        if ( val[heap[child]] < val[last] ) {
+            pos[heap[child]] = parent;
+            heap[parent] = heap[child];
+            parent = child;
+            child = parent << 1;
         }
         else break;
     }
-    heap[p] = r;
-    pos[r] = p;
-    return tmp;
+    // if quit because child > len, then position for last is a leaf
+    // (current parent)
+    heap[parent] = last;
+    pos[last] = parent;
+    return min_vertex;
 }
 
 void initialize(vertex n)
 {
-    pos = (vertex *) malloc( (n + 1) * sizeof(vertex) );
+    pos = (size_t *) malloc( (n + 1) * sizeof(vertex) );
     heap = (vertex *) malloc( (n + 1) * sizeof(vertex) );
     pre = (vertex *) malloc( (n + 1) * sizeof(vertex) );
     val = (int *) malloc( (n + 1) * sizeof(vertex) );
@@ -277,7 +284,7 @@ int main ( int argc, char * argv[] )
     double avg_fringe_size = (double) total_fringe_size / G->num_verts;
     double avg_updates = (double) number_of_val_updates / G->num_verts;
     printf("Runtime\t%7.3lf\n",  running_time);
-    printf("Comps\t%d\n", num_comparisons);
+    printf("Comps\t%lu\n", num_comparisons);
     printf("Weight\t%lld\n", res);
     printf("Fringe\t%f\n", avg_fringe_size );
     printf("Updates\t%f\n", avg_updates );
@@ -288,7 +295,7 @@ int main ( int argc, char * argv[] )
     struct tm * tmp = gmtime(&t);
     strftime(time_buffer, sizeof(time_buffer), "%T", tmp);
 
-    fprintf( report_file, "%s,%s,%d,%d,%lf,%d,%s,%d,%lld,%f,%f\n",
+    fprintf( report_file, "%s,%s,%d,%d,%lf,%lu,%s,%d,%lld,%f,%f\n",
              base_name, gtype,
              G->num_verts, G->num_edges,
              running_time, num_comparisons, time_buffer, seed, res,
@@ -303,4 +310,4 @@ int main ( int argc, char * argv[] )
     return EXIT_SUCCESS;
 }
 
-/*  [Last modified: 2011 03 07 at 21:56:05 GMT] */
+/*  [Last modified: 2021 03 31 at 22:08:09 GMT] */
