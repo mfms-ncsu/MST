@@ -18,10 +18,11 @@
 /**
  * Graph data structure:
  *
- *   - an array of edges (each edge actually appears twice, once in each
- * direction)
+ *   - an array of edges
  *
  *   - an array of vertices
+ *
+ * CAUTION: Both arrays are indexed starting at 1 !!!
  *
  *   - an edge knows its two endpoints and its weight
  *
@@ -39,7 +40,7 @@
  * @return a pointer to a graph struct with arrays for n vertices and
  * m edges allocated 
  */
-GRAPH * new_graph(vertex n, edge m) {
+GRAPH * new_graph(size_t n, size_t m) {
     GRAPH * g = (GRAPH *)malloc(sizeof(GRAPH));
     g->num_verts = n;
     g->num_edges = 0;
@@ -67,7 +68,7 @@ void delete(GRAPH * g) {
  * deallocates the adjacency list for every vertex in graph g
  */
 void delete_adjacency_lists(GRAPH * g) {
-    for (vertex i = 1; i <= g->num_verts; i++) {
+    for ( vertex i = 1; i <= g->num_verts; i++ ) {
         free(g->vertex_array[i].edge_array);
     }
     free(g->vertex_array);
@@ -79,7 +80,7 @@ void delete_adjacency_lists(GRAPH * g) {
  */
 void add_edge(GRAPH * g, vertex v_one, vertex v_two, edge_weight wt ) {
     vertex u = v_one < v_two ? v_one : v_two, v = v_one > v_two ? v_one : v_two;
-    edge new_edge = ++ g->num_edges;
+    edge new_edge = ++g->num_edges;
     // size of edge array may have to increase
     if ( new_edge >= g->capacity ) {
         g->edge_array = realloc(g->edge_array, (g->capacity + ISIZE + 1) * sizeof (EDGE));
@@ -103,8 +104,9 @@ void add_edge(GRAPH * g, vertex v_one, vertex v_two, edge_weight wt ) {
 }
 
 /**
- * reads (the edges of) a graph from file stream fp and returns the
- * resulting graph; the file is in gph format, as follows
+ * reads (the edges of) a graph from file stream fp
+ * @return the resulting graph or NULL if there is an error in the input
+ * the file is in gph format, as follows
     gph format is as follows:
         c comment line 1
         ...
@@ -137,14 +139,16 @@ GRAPH * read_graph(FILE * fp) {
         if ( line[0] != 'c' ) break;
     }
     if ( line[0] != 'g' ) {
-        printf("*** ERROR, line %d: expected line starting with 'g', got '%s'\n",
+        fprintf(stderr,
+                "*** ERROR, line %d: expected line starting with 'g', got '%s'\n",
                line_number, line);
-        exit(0);
+        return NULL;
     }
     if ( sscanf(line, "g %d %d", &n, &m) != 2 ) {
-        printf("*** ERROR, line %d: missing or malformed number of vertices or edges, line = '%s'\n",
+        fprintf(stderr,
+                "*** ERROR, line %d: missing or malformed number of vertices or edges, line = '%s'\n",
                line_number, line);
-        exit(0);
+        return NULL;
     }
     GRAPH * g = new_graph(n, m);
     while ( (read = getline(&line, &len, fp)) != EOF ) {
@@ -152,9 +156,10 @@ GRAPH * read_graph(FILE * fp) {
         // process an edge; for now, lines not beginning with 'e' are ignored 
         if ( line[0] == 'e' ) {
             if ( sscanf(line, "e %d %d %d", &v_one, &v_two, &wt) != 3 ) {
-                printf("*** ERROR, line %d: edge information missing or malformed, line = '%s'\n",
+                fprintf(stderr,
+                        "*** ERROR, line %d: edge information missing or malformed, line = '%s'\n",
                        line_number, line);
-                exit(0);
+                return NULL;
             }
             add_edge(g, v_one, v_two , wt);
         }
@@ -171,7 +176,7 @@ GRAPH * read_graph(FILE * fp) {
  * - an input line 'e x y w' will appear as 'e y x w' in the output if y < x
  */
 void write_graph( FILE * fp, GRAPH * g) {
-    fprintf(fp, "g %d %d\n",g->num_verts, g->num_edges);
+    fprintf(fp, "g %zu %zu\n", g->num_verts, g->num_edges);
     for (edge i = 1; i <= g->num_edges; i++) {
         fprintf(fp, "e %d %d %d\n",
                 g->edge_array[i].vertex_one,
@@ -189,4 +194,4 @@ int main () {
 }
 #endif
 
-/*  [Last modified: 2021 03 31 at 21:39:49 GMT] */
+/*  [Last modified: 2021 04 01 at 21:24:46 GMT] */
