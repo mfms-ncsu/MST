@@ -19,10 +19,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-typedef int vertex;
-typedef int edge;
+/**
+ * vertices and edges are array indexes
+ */
+typedef size_t vertex;
+typedef size_t edge;
 typedef int edge_weight;
-typedef long path_weight;
 
 /**
  * @return the first vertex of an edge given its index
@@ -46,7 +48,14 @@ typedef long path_weight;
      : g->edge_array[e_index].vertex_one)
 
 /**
- * @return the (index of the) i-th incident edge of the vertex given by its index
+ * @return the degree of vertex indexed by v_index
+ */
+#define DEGREE(g, v_index) (g->vertex_array[v_index].num_incident_edges)
+
+/**
+ * @return the (index of the) i-th incident edge of the vertex given
+ * by its index;
+ * CAUTION: this array has 1-based indexing
  */
 #define INCIDENT_EDGE(g, v_index, i) (g->vertex_array[v_index].edge_array[i])
 
@@ -74,7 +83,7 @@ typedef struct vertex_struct {
  * a graph is stored as a list (array) of vertices; the edges can be
  * retrieved via the incidence lists for the vertices; vertices are numbered
  * from 1 to num_verts - vertex 0 is not a legal vertex (many graph input
- * files give a special meaning to a 0.
+ * files give a special meaning to a 0).
  */
 typedef struct graph_struct {
   size_t num_verts;
@@ -93,7 +102,7 @@ GRAPH * new_graph(size_t n, size_t m);
 /**
  * deallocates all data structures associated with graph g
  */
-void delete(GRAPH * g);
+void delete_graph(GRAPH * g);
 
 /**
  * deallocates the adjacency list for every vertex in graph g
@@ -140,4 +149,4 @@ void write_graph(FILE * fp, GRAPH * g);
 
 #endif
 
-/*  [Last modified: 2021 04 01 at 20:03:19 GMT] */
+/*  [Last modified: 2021 04 02 at 19:09:15 GMT] */

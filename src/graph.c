@@ -45,7 +45,7 @@ GRAPH * new_graph(size_t n, size_t m) {
     g->num_verts = n;
     g->num_edges = 0;
     g->capacity = m;
-    g->vertex_array = (VERTEX *)malloc( (n + 1) * sizeof(VERTEX) );
+    g->vertex_array = (VERTEX *) malloc( (n + 1) * sizeof(VERTEX) );
     g->edge_array = (EDGE *) malloc( (m + 1) * sizeof(EDGE) );
     for (vertex i = 1; i <= n; i++) {
         g->vertex_array[i].num_incident_edges = 0;
@@ -58,7 +58,7 @@ GRAPH * new_graph(size_t n, size_t m) {
 /**
  * deallocates all data structures associated with graph g
  */
-void delete(GRAPH * g) {
+void delete_graph(GRAPH * g) {
     if ( g->vertex_array != NULL ) delete_adjacency_lists(g);
     free(g->edge_array);
     free(g);
@@ -89,7 +89,7 @@ void add_edge(GRAPH * g, vertex v_one, vertex v_two, edge_weight wt ) {
     g->edge_array[new_edge].vertex_one = u;
     g->edge_array[new_edge].vertex_two = v;
     g->edge_array[new_edge].weight = wt;
-    vertex j = ++ g->vertex_array[u].num_incident_edges;
+    vertex j = ++g->vertex_array[u].num_incident_edges;
     if ( j % ISIZE == 0 ) {
         g->vertex_array[u].edge_array
             = realloc(g->vertex_array[u].edge_array, (j + ISIZE + 1) * sizeof(edge));
@@ -144,7 +144,7 @@ GRAPH * read_graph(FILE * fp) {
                line_number, line);
         return NULL;
     }
-    if ( sscanf(line, "g %d %d", &n, &m) != 2 ) {
+    if ( sscanf(line, "g %zu %zu", &n, &m) != 2 ) {
         fprintf(stderr,
                 "*** ERROR, line %d: missing or malformed number of vertices or edges, line = '%s'\n",
                line_number, line);
@@ -155,7 +155,7 @@ GRAPH * read_graph(FILE * fp) {
         line_number++;
         // process an edge; for now, lines not beginning with 'e' are ignored 
         if ( line[0] == 'e' ) {
-            if ( sscanf(line, "e %d %d %d", &v_one, &v_two, &wt) != 3 ) {
+            if ( sscanf(line, "e %zu %zu %d", &v_one, &v_two, &wt) != 3 ) {
                 fprintf(stderr,
                         "*** ERROR, line %d: edge information missing or malformed, line = '%s'\n",
                        line_number, line);
@@ -178,7 +178,7 @@ GRAPH * read_graph(FILE * fp) {
 void write_graph( FILE * fp, GRAPH * g) {
     fprintf(fp, "g %zu %zu\n", g->num_verts, g->num_edges);
     for (edge i = 1; i <= g->num_edges; i++) {
-        fprintf(fp, "e %d %d %d\n",
+        fprintf(fp, "e %zu %zu %d\n",
                 g->edge_array[i].vertex_one,
                 g->edge_array[i].vertex_two,
                 g->edge_array[i].weight);
@@ -194,4 +194,4 @@ int main () {
 }
 #endif
 
-/*  [Last modified: 2021 04 01 at 21:24:46 GMT] */
+/*  [Last modified: 2021 04 02 at 19:08:03 GMT] */
