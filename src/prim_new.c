@@ -183,10 +183,9 @@ long long prim(GRAPH * g, GRAPH * MST)
         }
         res += val[u];
         if (u != src) add_edge(MST, pre[u], u , val[u]);
-        for (edge j = 1; j <= g->vertex_array[u].num_incident_edges; j++)
-        {
+        for (edge j = 1; j <= g->vertex_array[u].num_incident_edges; j++) {
             edge cur_edge = INCIDENT_EDGE(g, u, j);
-            vertex v = OTHER(g, cur_edge, u);
+            vertex v = OTHER_END(g, cur_edge, u);
             edge_weight weight = g->edge_array[cur_edge].weight;
 #ifdef DEBUG
             printf(" edge: [%d, %d, %d], pos = %d, val = %d\n",
@@ -295,7 +294,7 @@ int main ( int argc, char * argv[] )
     struct tm * tmp = gmtime(&t);
     strftime(time_buffer, sizeof(time_buffer), "%T", tmp);
 
-    fprintf( report_file, "%s,%s,%d,%d,%lf,%lu,%s,%d,%lld,%f,%f\n",
+    fprintf( report_file, "%s,%s,%zu,%zu,%lf,%lu,%s,%d,%lld,%f,%f\n",
              base_name, gtype,
              G->num_verts, G->num_edges,
              running_time, num_comparisons, time_buffer, seed, res,
@@ -304,10 +303,10 @@ int main ( int argc, char * argv[] )
     fclose( report_file );
     fclose(output_file);
     fclose(input_file);
-    delete( G );
-    delete( MST );
+    delete_graph(G);
+    delete_graph(MST);
 
     return EXIT_SUCCESS;
 }
 
-/*  [Last modified: 2021 03 31 at 22:08:09 GMT] */
+/*  [Last modified: 2021 04 03 at 13:13:57 GMT] */

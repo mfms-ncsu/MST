@@ -409,11 +409,11 @@ int main ( int argc, char * argv[] )
 
     fclose(output_file);
     fclose(input_file);
-    delete( G );
-    delete( MST );
+    delete_graph( G );
+    delete_graph( MST );
 
 
     return EXIT_SUCCESS;
 }
 
-/*  [Last modified: 2010 09 03 at 19:08:15 GMT] */
+/*  [Last modified: 2021 04 03 at 13:29:13 GMT] */

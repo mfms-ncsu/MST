@@ -125,16 +125,18 @@ void add_edge(GRAPH * g, vertex v_one, vertex v_two, edge_weight wt ) {
     v_1 through v_n are node numbers, typically 1 through n
     x_i, y_i are x and y coordinates of v_i
  */
+
+#define MAX_LINE_LENGTH 512
+
 GRAPH * read_graph(FILE * fp) {
     vertex n, v_one, v_two;
     edge m;
     edge_weight wt;
-    char * line = NULL;
-    size_t len = 0;
-    ssize_t read;
+    char line[MAX_LINE_LENGTH];
+    char * read;                /* not used, but captures the fgets return value */
     int line_number = 0;
     // read comments
-    while ( (read = getline(&line, &len, fp)) != EOF ) {
+    while ( (read = fgets(line, MAX_LINE_LENGTH, fp)) != NULL ) {
         line_number++;
         if ( line[0] != 'c' ) break;
     }
@@ -151,7 +153,7 @@ GRAPH * read_graph(FILE * fp) {
         return NULL;
     }
     GRAPH * g = new_graph(n, m);
-    while ( (read = getline(&line, &len, fp)) != EOF ) {
+    while ( (read = fgets(line, MAX_LINE_LENGTH, fp)) != NULL ) {
         line_number++;
         // process an edge; for now, lines not beginning with 'e' are ignored 
         if ( line[0] == 'e' ) {
@@ -189,9 +191,9 @@ void write_graph( FILE * fp, GRAPH * g) {
 int main () {
     GRAPH * G = read_graph(stdin);
     write_graph(stdout, G);
-    delete(G);
+    delete_graph(G);
     return 0;
 }
 #endif
 
-/*  [Last modified: 2021 04 02 at 19:08:03 GMT] */
+/*  [Last modified: 2021 04 03 at 13:29:16 GMT] */

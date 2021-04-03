@@ -516,9 +516,9 @@ int main ( int argc, char * argv[] )
     fclose( report_file );
     fclose(output_file);
     fclose(input_file);
-    delete( G );
-    delete( MST );
+    delete_graph( G );
+    delete_graph( MST );
     return EXIT_SUCCESS;
 }
 
-/*  [Last modified: 2010 08 11 at 21:07:21 GMT] */
+/*  [Last modified: 2021 04 03 at 13:29:17 GMT] */

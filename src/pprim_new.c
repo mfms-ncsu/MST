@@ -279,10 +279,10 @@ int main ( int argc, char * argv[] )
 
     fclose(output_file);
     fclose(input_file);
-    delete( G );
-    delete( MST );
+    delete_graph( G );
+    delete_graph( MST );
 
     return EXIT_SUCCESS;
 }
 
-/*  [Last modified: 2019 09 04 at 00:18:13 GMT] */
+/*  [Last modified: 2021 04 03 at 13:29:14 GMT] */
