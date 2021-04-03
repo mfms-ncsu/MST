@@ -29,7 +29,7 @@ permute-edges: permute-edges.o graph.o random.o
 	$(CC) permute-edges.o graph.o random.o -o permute-edges
 
 normalize-weights: normalize-weights.o graph.o random.o
-	$(CC) normalize-weights.o graph.o random.o -o normalize-weights
+	$(CC) normalize-weights.o graph.o random.o -lm -o normalize-weights
 
 delauney-triangulation: delauney-triangulation.o graph.o
 	$(CC) delauney-triangulation.o graph.o random.o -o delauney-triangulation

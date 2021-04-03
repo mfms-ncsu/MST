@@ -126,7 +126,7 @@ GRAPH * read_graph( FILE * input_file ) {
       vertex id;
       unsigned int x;
       unsigned int y;
-      sscanf( line, "n %u %d %d", &id, &x, &y );
+      sscanf( line, "n %u %u %u", &id, &x, &y );
       g->vertex_array[id].x_coord = x;
       g->vertex_array[id].y_coord = y;
     }
