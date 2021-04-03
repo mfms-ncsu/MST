@@ -157,7 +157,7 @@ int main ( int argc, char * argv[] )
     struct tm * tmp = gmtime(&t);
     strftime(time_buffer, sizeof(time_buffer), "%T", tmp);
 
-    fprintf( report_file, "%s,%s,%d,%d,%lf,%d,%s,%d,%lld\n",
+    fprintf( report_file, "%s,%s,%zu,%zu,%lf,%d,%s,%d,%lld\n",
              base_name, gtype,
              G->num_verts, G->num_edges,
              running_time, num_comparisons, time_buffer, seed, res);
@@ -171,4 +171,4 @@ int main ( int argc, char * argv[] )
     return EXIT_SUCCESS;
 }
 
-/*  [Last modified: 2021 04 03 at 13:29:15 GMT] */
+/*  [Last modified: 2021 04 03 at 13:37:51 GMT] */

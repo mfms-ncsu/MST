@@ -218,7 +218,7 @@ void kick(int x, int n)
 *   1. allocation of arrays of linked-list, union-find set and leftist-tree
 *   2. initializing for the linked-list, union-find set and leftist-tree
 ***********************************************************************************/
-void initialize(GRAPH * g, int n, int m)
+void initialize(GRAPH * g, size_t n, size_t m)
 {
     head = (int *) malloc((2 * n + 1) * sizeof(int));
     assert( head != NULL );
@@ -265,11 +265,11 @@ void initialize(GRAPH * g, int n, int m)
     * comment: each edge will appear twice in both PQ(u) and PQ(v)
     ***********************************************************************************/
     int temp_tree, index;
-    for (int i = 1; i <= n; i++)
+    for (size_t i = 1; i <= n; i++)
     {
         temp_tree = 0;      //0 for NULL
 
-        for (int j = 1; j <= g->vertex_array[i].num_incident_edges; j++)  // go through all edges incidents to vertex i
+        for (size_t j = 1; j <= g->vertex_array[i].num_incident_edges; j++)  // go through all edges incidents to vertex i
         {
             int edge_num = INCIDENT_EDGE(g, i , j);
 
@@ -353,8 +353,8 @@ void Merge_Trees_and_Queues(GRAPH * g, int set_x, int set_y)
 
 long long Cheriton_Tarjan(GRAPH * g, GRAPH * MST)
 {
-    int n = g->num_verts;   // n = # vertices
-    int m = g->num_edges;   // m = # edges
+    size_t n = g->num_verts;   // n = # vertices
+    size_t m = g->num_edges;   // m = # edges
     initialize(g, n, m);    // for union-find set initializing, allocation of arrays, for both union-find sets and priority queues
 
     long long res = 0;
@@ -371,9 +371,9 @@ long long Cheriton_Tarjan(GRAPH * g, GRAPH * MST)
             return res;
         }
 
-        int x = EDGE_AT(g, edge_index).vertex_one;
-        int y = EDGE_AT(g, edge_index).vertex_two;
-        int weight = EDGE_AT(g, edge_index).weight;
+        int x = VERTEX_1(g, edge_index);
+        int y = VERTEX_2(g, edge_index);
+        int weight = WEIGHT(g, edge_index);
         int set_x = find_set(x);
         int set_y = find_set(y);
 
@@ -439,7 +439,7 @@ int main ( int argc, char * argv[] )
     struct tm * tmp = gmtime(&t);
     strftime(time_buffer, sizeof(time_buffer), "%T", tmp);
 
-    fprintf( report_file, "%s,%s,%d,%d,%lf,%d,%s,%d,%lld\n",
+    fprintf( report_file, "%s,%s,%zu,%zu,%lf,%d,%s,%d,%lld\n",
              base_name, gtype,
              G->num_verts, G->num_edges,
              running_time, num_comparisons, time_buffer, seed, res);
@@ -452,4 +452,4 @@ int main ( int argc, char * argv[] )
     return EXIT_SUCCESS;
 }
 
-/*  [Last modified: 2021 04 03 at 13:29:18 GMT] */
+/*  [Last modified: 2021 04 03 at 13:49:52 GMT] */

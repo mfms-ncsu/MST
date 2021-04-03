@@ -166,7 +166,6 @@ GRAPH * read_graph(FILE * fp) {
             add_edge(g, v_one, v_two , wt);
         }
     }
-    free(line);
     return g;
 }
 
@@ -196,4 +195,4 @@ int main () {
 }
 #endif
 
-/*  [Last modified: 2021 04 03 at 13:29:16 GMT] */
+/*  [Last modified: 2021 04 03 at 13:33:11 GMT] */

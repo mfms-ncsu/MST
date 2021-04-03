@@ -434,9 +434,9 @@ long long Cheriton_Tarjan(GRAPH * g, GRAPH * MST)
           break;
         }
 
-        int x = EDGE_AT(g, edge_index).vertex_one;
-        int y = EDGE_AT(g, edge_index).vertex_two;
-        int weight = EDGE_AT(g, edge_index).weight;
+        int x = VERTEX_1(g, edge_index);
+        int y = VERTEX_2(g, edge_index);
+        int weight = WEIGHT(g, edge_index);
         int set_x = find_set(x);
         int set_y = find_set(y);
 
@@ -521,4 +521,4 @@ int main ( int argc, char * argv[] )
     return EXIT_SUCCESS;
 }
 
-/*  [Last modified: 2021 04 03 at 13:29:17 GMT] */
+/*  [Last modified: 2021 04 03 at 13:51:24 GMT] */
