@@ -6,6 +6,14 @@
  chosen; there is an option to triangulate the infinite face
 """
 
+"""
+if numpy is not installed you may have to do one of the following
+  Ubuntu
+    sudo apt install python3-pip
+    pip3 install numpy
+  For other Unix-based system, you may want to install anaconda python and
+    pip install numpy
+"""
 import numpy
 from numpy import array
 import math
