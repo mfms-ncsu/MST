@@ -13,6 +13,10 @@ if numpy is not installed you may have to do one of the following
     pip3 install numpy
   For other Unix-based system, you may want to install anaconda python and
     pip install numpy
+  Special instructions for NCSU VCL
+    reserve a 'CentOS 8 base' machine (Red Hat 8)
+  then do
+    sudo yum install python3-pip python3-numpy
 """
 import numpy
 from numpy import array
@@ -165,4 +169,4 @@ if __name__ == '__main__':
     else:
         print("unknown graph format", args.graph_format)
         
-#  [Last modified: 2021 03 24 at 22:54:30 GMT]
+#  [Last modified: 2021 04 06 at 18:31:57 GMT]
