@@ -2,9 +2,9 @@
 implementations of minimum spanning tree algorithms and infrastructure for experiments
 The subdirectories are:
 
-src - original source code for minimum spanning tree algorithms and the programs to generate random instances, written by Barry Peddycord with modifications by Yu Tang (Chinese exchange student) and Matt Stallmann
+src - original source code for minimum spanning tree algorithms and the programs to generate random instances, written by Barry Peddycord with modifications by Yu Tang (Chinese exchange student) and Matt Stallmann; use `make` to compile everything
 
-src-generate - a separate directory containing the programs needed to generate random graphs, geometric graphs, and Delauney triangulations (used for course projects and unrelated research)
+src-generate - a separate directory containing the programs needed to generate random graphs, geometric graphs, and Delauney triangulations (used for course projects and unrelated research); use `make` to compile everything
 
 src-new - beginnings of a reorganization of the original source code; most notably to create a better interface for the graph ADT
 

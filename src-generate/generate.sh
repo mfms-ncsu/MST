@@ -97,7 +97,7 @@ successful_attempts=0
 seed=$starting_seed
 until [[ $successful_attempts -ge $num_instances ]] || [[ $attempts -gt $max_attempts ]]; do
     attempts=$((attempts + 1))
-    edge_string=`echo $num_edges | awk '{printf "%05d",$1}'`
+    edge_string=`echo $num_edges | awk '{printf "%06d",$1}'`
     seed_string=`echo $seed | awk '{printf "%0d",$1}'`
     $executable $nextgen_type $num_nodes $num_edges $seed > $temp_file
     success=$?
@@ -119,7 +119,7 @@ until [[ $successful_attempts -ge $num_instances ]] || [[ $attempts -gt $max_att
             # geometric: need to fix number of edges and revise file name
             # count lines that begin with e followed by a space
             num_edges=`grep '^e[[:space:]]' $temp_file | wc | awk '{print $1}'`
-            edge_string=`echo $num_edges | awk '{printf "%05d",$1}'`
+            edge_string=`echo $num_edges | awk '{printf "%06d",$1}'`
             out_file=${graph_type}_${node_string}_${edge_string}_${weight_string}_${seed_string}.gph
             sed "s/^g[[:space:]][0-9]*[[:space:]][0-9]*/g $num_nodes $num_edges/" $temp_file > $out_file
             rm $temp_file
@@ -132,4 +132,4 @@ done
 
 echo "### Created $num_instances instances in $attempts attempts ###"
 
-#  [Last modified: 2021 03 28 at 23:28:57 GMT]
+#  [Last modified: 2021 04 15 at 13:19:38 GMT]
