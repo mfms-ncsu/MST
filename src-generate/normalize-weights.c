@@ -37,10 +37,10 @@ static int normalize( int original_value, double normalization_factor ) {
  * @param g a graph
  * @return the maximum edge weight or vertex coordinate in g
  */
-static unsigned int get_max_value( GRAPH * g ) {
+static int get_max_value( GRAPH * g ) {
   int current_max_value = 0;
   for ( unsigned int i = 1; i <= g->num_edges; i++ ) {
-    if ( g->edge_array[i].weight > (unsigned) current_max_value )
+    if ( g->edge_array[i].weight > (int) current_max_value )
       current_max_value = g->edge_array[i].weight;
   }
 
@@ -78,7 +78,7 @@ int main( int argc, char * argv[] ) {
     exit( 1 );
   }
 
-  unsigned long desired_max_value = strtoul( argv[1], NULL, 10 );
+  long desired_max_value = strtoul( argv[1], NULL, 10 );
   /* int seed = atoi( argv[2] ); */
   /* init_genrand( seed ); */
 
@@ -88,7 +88,7 @@ int main( int argc, char * argv[] ) {
 
   GRAPH * g = read_graph( stdin );
 
-  unsigned int max_value = get_max_value( g );
+  int max_value = get_max_value( g );
 
   double normalization_factor = desired_max_value / (double) max_value;
   fprintf( stderr,
@@ -103,4 +103,4 @@ int main( int argc, char * argv[] ) {
   delete( g );
 }
 
-/*  [Last modified: 2021 03 29 at 16:04:45 GMT] */
+/*  [Last modified: 2021 04 27 at 15:56:44 GMT] */
