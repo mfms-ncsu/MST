@@ -216,7 +216,7 @@ static size_t bit_vector_length;
  */
 void random_graph( uint num_verts, uint num_edges ) {
     /* guarantee that no MST nor shortest path will have total weight
-       exceeding INT_MAX */
+       exceeding LONG_MAX */
     max_weight = (long) (LONG_MAX / (double) num_verts) + 1;
   uint collisions = 0;     /*< Number of collisions during hashing  */
 
@@ -438,4 +438,4 @@ unsigned long polynomial_hash( const char * start_ptr,
   return hash_value % range_size;
 }
 
-/*  [Last modified: 2021 03 26 at 15:53:33 GMT] */
+/*  [Last modified: 2021 04 27 at 13:10:12 GMT] */

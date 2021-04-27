@@ -18,6 +18,9 @@
 MAX_ATTEMPT_MULTIPLIER=3
 # minimum number of attempts to achieve number of instances requested; overrides the multiplier
 MIN_ATTEMPTS=50
+# maximum 32 or 64 bit integer, respectively
+MAX_32_BIT=2147483647
+MAX_64_BIT=9223372036854775807
 
 usage() {
     echo "$1 [ NUMBER_OF_INSTANCES ] TYPE NODES EDGES STARTING_SEED [ MAX_WEIGHT ]"
@@ -28,14 +31,14 @@ usage() {
     echo " STARTING_SEED is the random seed of the first (attempted) instance"
     echo "               remaining seeds are consecutive integers after that"
     echo " MAX_WEIGHT (optional) is the desired maximum edge weight"
+    echo "            -1 or -2 means that the sum of n-1 edges (n = NODES)"
+    echo "            will not exceed what the maximum 32 or 64 bit integer, respectively"
     echo "*** Individual graph generation may fail if a geometric graph is not connected;"
     echo "    in that case, there is an appropriate error message."
     echo "    The script keeps trying until enough graphs are generated or it decides to give up."
     echo "    Current limits are $MAX_ATTEMPT_MULTIPLIER * NUMBER_OF_INSTANCES"
     echo "    or $MIN_ATTEMPTS, whichever comes *last*."
 }
-
-
 
 if [ $# -lt 4 ] || [ $# -gt 6 ]; then
     usage $0
@@ -52,16 +55,27 @@ fi
 graph_type=$1
 shift
 num_nodes=$1
+node_string=`echo $num_nodes | awk '{printf "%05d",$1}'`
 shift
 num_edges=$1
 shift
 starting_seed=$1
+if [ $starting_seed -lt 0 ]; then starting_seed=$((-starting_seed)); fi
 shift
 if [ $# -ne 0 ]; then
     max_weight=$1
+    weight_string=`echo $max_weight | awk '{printf "%04d",$1}'`
     unnormalized_file=yy-$$.gph
+    if [ $max_weight = '-1' ]; then
+        max_weight=$((MAX_32_BIT / (num_nodes - 1)))
+        weight_string="32bt"
+    elif [ $max_weight = '-2' ]; then
+        max_weight=$((MAX_64_BIT / (num_nodes - 1)))
+        weight_string="32bt"
+    fi
 else
     max_weight=0
+    weight_string=`echo $max_weight | awk '{printf "%04d",$1}'`
 fi
 
 temp_file=zz-$$.gph
@@ -84,9 +98,6 @@ else
     exit 1
 fi
 
-node_string=`echo $num_nodes | awk '{printf "%05d",$1}'`
-weight_string=`echo $max_weight | awk '{printf "%04d",$1}'`
-
 max_attempts=$((MAX_ATTEMPT_MULTIPLIER * $num_instances))
 if [ $max_attempts -lt $MIN_ATTEMPTS ]; then
     max_attempts=$MIN_ATTEMPTS
@@ -98,7 +109,7 @@ seed=$starting_seed
 until [[ $successful_attempts -ge $num_instances ]] || [[ $attempts -gt $max_attempts ]]; do
     attempts=$((attempts + 1))
     edge_string=`echo $num_edges | awk '{printf "%06d",$1}'`
-    seed_string=`echo $seed | awk '{printf "%0d",$1}'`
+    seed_string=`echo $seed | awk '{printf "%02d",$1}'`
     $executable $nextgen_type $num_nodes $num_edges $seed > $temp_file
     success=$?
     if [ $success -gt 1 ]; then
@@ -132,4 +143,4 @@ done
 
 echo "### Created $num_instances instances in $attempts attempts ###"
 
-#  [Last modified: 2021 04 15 at 13:19:38 GMT]
+#  [Last modified: 2021 04 27 at 15:36:16 GMT]
