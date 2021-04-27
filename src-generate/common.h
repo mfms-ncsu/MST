@@ -7,6 +7,7 @@
 #ifndef __COMMON_H
 #define __COMMON_H
 
+#include <stdlib.h>
 #include <stdbool.h>
 
 #define BUFFER_SIZE 512         /* holds standard Unix line - suffient for
@@ -24,8 +25,8 @@ typedef unsigned int uint;
  * not. They have different meaning at the start generating random geometric,
  * where num_edges is just an estimate. 
  */
-extern uint num_verts;
-extern uint num_edges;
+extern size_t num_verts;
+extern size_t num_edges;
 
 extern unsigned long long int comparisons;
 
@@ -42,4 +43,4 @@ extern bool wrap_around;
 
 #endif /* __COMMON_H */
 
-/*  [Last modified: 2014 04 21 at 20:51:47 GMT] */
+/*  [Last modified: 2021 04 27 at 20:37:58 GMT] */

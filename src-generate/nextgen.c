@@ -62,13 +62,15 @@ static FILE *reportfile;			/*< The file to save report data. */
 
 #endif
 
-uint seed;               /*< User-chosen random seed. */
-char *ofname;                   /*< The output filename. (NULL if stdout) */
-uint num_verts;                 /*< Number of vertices. */
-uint num_edges;                 /*< Number of edges. */
-/** actual number of edges when the graph has been generated 
- (may be different than asked for with a geometric graph) */
-uint actual_number_of_edges = 0;
+uint seed;                /*< User-chosen random seed. */
+char * ofname;            /*< The output filename. (NULL if stdout) */
+size_t num_verts;         /*< Number of vertices. */
+size_t num_edges;         /*< Number of edges. */
+/** 
+ * actual number of edges when the graph has been generated 
+ * (may be different than asked for with a geometric graph)
+ */
+size_t actual_number_of_edges = 0;
 
 
 /**
@@ -89,8 +91,8 @@ bool handle_args( int argc, char **argv )
         return false;
     }
     else {
-        sscanf( argv[2], "%u", &num_verts );
-        sscanf( argv[3], "%u", &num_edges );
+        sscanf( argv[2], "%zu", &num_verts );
+        sscanf( argv[3], "%zu", &num_edges );
         sscanf( argv[4], "%u", &seed );
         if ( argc == 6 ) {
             ofname = argv[5];
@@ -124,8 +126,8 @@ int main( int argc, char **argv ) {
     unsigned long long int max_edges =
       (unsigned long long int) num_verts * (num_verts - 1) / 2;
     if ( num_edges >  max_edges ) {
-        fprintf(stderr, "Too many edges requested, %u; maximum possible number"
-                " for %u vertices = %llu\n",
+        fprintf(stderr, "Too many edges requested, %zu; maximum possible number"
+                " for %zu vertices = %llu\n",
                 num_edges, num_verts, max_edges);
         return TOO_MANY_EDGES;
     }
@@ -155,7 +157,7 @@ int main( int argc, char **argv ) {
     if ( ! success ) {
         fprintf(stderr,
                 "*** WARNING: geometric graph is not connected:\n"
-                "             vertices = %u, desired edges = %u ***\n",
+                "             vertices = %zu, desired edges = %zu ***\n",
               num_verts, num_edges);
         return EXIT_FAILURE;
     }
@@ -189,4 +191,4 @@ int main( int argc, char **argv ) {
 /*          (clock() - start_clock) / (double) CLOCKS_PER_SEC, message); */
 /* } */
 
-/*  [Last modified: 2021 03 28 at 23:32:29 GMT] */
+/*  [Last modified: 2021 04 27 at 20:48:50 GMT] */

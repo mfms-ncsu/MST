@@ -20,6 +20,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdlib.h>
+#include <limits.h>
 #include <math.h>
 
 /**
@@ -27,24 +28,24 @@
  * result are integers and there's a random perturbation in case
  * normalization_factor >> 1
  */
-static int normalize( int original_value, double normalization_factor ) {
+static edge_weight normalize( edge_weight original_value, double normalization_factor ) {
   double normalized_value = ((double) original_value + genrand_real2())
       * normalization_factor;
-  return (int) ceil(normalized_value);
+  return (edge_weight) ceil(normalized_value);
 }
 
 /**
  * @param g a graph
  * @return the maximum edge weight or vertex coordinate in g
  */
-static int get_max_value( GRAPH * g ) {
-  int current_max_value = 0;
-  for ( unsigned int i = 1; i <= g->num_edges; i++ ) {
+static edge_weight get_max_value( GRAPH * g ) {
+  edge_weight current_max_value = 0;
+  for ( size_t i = 1; i <= g->num_edges; i++ ) {
     if ( g->edge_array[i].weight > (int) current_max_value )
       current_max_value = g->edge_array[i].weight;
   }
 
-  for ( vertex v = 1; v <= g->num_verts; v++ ) {
+  for ( size_t v = 1; v <= g->num_verts; v++ ) {
     if ( g->vertex_array[v].x_coord > current_max_value )
       current_max_value = g->vertex_array[v].x_coord;
     if ( g->vertex_array[v].y_coord > current_max_value )
@@ -55,18 +56,23 @@ static int get_max_value( GRAPH * g ) {
 }
 
 static void normalize_vertices( GRAPH * g, double normalization_factor ) {
-  for ( vertex v = 1; v <= g->num_verts; v++ ) {
+  for ( size_t v = 1; v <= g->num_verts; v++ ) {
     if ( g->vertex_array[v].x_coord >= 0 ) {
-      g->vertex_array[v].x_coord
-        = normalize( g->vertex_array[v].x_coord, normalization_factor );
-      g->vertex_array[v].y_coord
-        = normalize( g->vertex_array[v].y_coord, normalization_factor );
+        // note: normalize may return a long, while x and y
+        // coordinates are ints
+        // not a big deal: coordinates are used only in, for example,
+        // animations, where they will be modified using the
+        // gph2graphml.py script
+        g->vertex_array[v].x_coord
+            = normalize( g->vertex_array[v].x_coord, normalization_factor ) % INT_MAX;
+        g->vertex_array[v].y_coord
+            = normalize( g->vertex_array[v].y_coord, normalization_factor ) % INT_MAX;
     }
   }
 }
 
 static void normalize_edges( GRAPH * g, double normalization_factor ) {
-  for ( unsigned int i = 1; i <= g->num_edges; i++ ) {
+  for ( size_t i = 1; i <= g->num_edges; i++ ) {
     g->edge_array[i].weight = normalize( g->edge_array[i].weight,
                                          normalization_factor );
   }
@@ -78,7 +84,7 @@ int main( int argc, char * argv[] ) {
     exit( 1 );
   }
 
-  long desired_max_value = strtoul( argv[1], NULL, 10 );
+  edge_weight desired_max_value = strtoul( argv[1], NULL, 10 );
   /* int seed = atoi( argv[2] ); */
   /* init_genrand( seed ); */
 
@@ -88,11 +94,13 @@ int main( int argc, char * argv[] ) {
 
   GRAPH * g = read_graph( stdin );
 
-  int max_value = get_max_value( g );
+  edge_weight max_value = get_max_value( g );
 
   double normalization_factor = desired_max_value / (double) max_value;
   fprintf( stderr,
-           " == Normalizing values: actual = %u, desired = %lu, factor = %e\n",
+           " == Normalizing values: actual = "EDGE_WEIGHT_FORMAT
+           ", desired = "EDGE_WEIGHT_FORMAT
+           ", factor = %e\n",
           max_value, desired_max_value, normalization_factor );
 
   normalize_vertices( g, normalization_factor );
@@ -103,4 +111,4 @@ int main( int argc, char * argv[] ) {
   delete( g );
 }
 
-/*  [Last modified: 2021 04 27 at 15:56:44 GMT] */
+/*  [Last modified: 2021 04 27 at 21:25:28 GMT] */

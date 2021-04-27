@@ -23,6 +23,9 @@
  */
 
 /**
+ * @todo make use of functions in graph module so that all graph
+ * generation is consistent
+ *
  * @todo some problems with cal calculation of expected collisions, gross
  * underestimate for dense graphs, overestimate for sparse ones.
  */
@@ -47,7 +50,7 @@
  * maximum edge weight, to be calculated based on number of vertices
  * to guarantee no overflow for a minimum spanning tree or path
  */
-static long max_weight;
+static edge_weight max_weight;
 
 /**
  * maximumum number of collisions; to prevent thrashing in case of very dense
@@ -165,13 +168,13 @@ static double balls_in_bins_collisions( double b, double B, double F ) {
  * Additional note: the hash value might have false positives, i.e., there
  * may be collisions in cases where two proposed edges are not identical.
  */
-bool write_edge( uint v_one, uint v_two, int weight, bool force );
+bool write_edge( vertex v_one, vertex v_two, edge_weight weight, bool force );
 
 /**
  * Creates an initial random tree that includes all the vertices -- to ensure
  * that the graph will be connected.
  */
-void create_initial_tree( uint num_vertices );
+void create_initial_tree( vertex num_vertices );
 
 /**
  * Uses a polynomial hash function to compute a hash value for a sequence of
@@ -214,16 +217,16 @@ static size_t bit_vector_length;
  * @param num_verts number of vertices
  * @param num_edges number of edges
  */
-void random_graph( uint num_verts, uint num_edges ) {
+void random_graph( size_t num_verts, size_t num_edges ) {
     /* guarantee that no MST nor shortest path will have total weight
        exceeding LONG_MAX */
-    max_weight = (long) (LONG_MAX / (double) num_verts) + 1;
+    max_weight = (edge_weight) (MAX_EDGE_WEIGHT / (double) num_verts) + 1;
   uint collisions = 0;     /*< Number of collisions during hashing  */
 
   // ensure that the graph is at least a tree
-  uint edges_left = (num_edges > num_verts-1) ? num_edges : num_verts - 1;
+  size_t edges_left = (num_edges > num_verts-1) ? num_edges : num_verts - 1;
 	
-  fprintf( stderr, "Building a graph with %u vertices and %u edges.\n",
+  fprintf( stderr, "Building a graph with %zu vertices and %zu edges.\n",
            num_verts, edges_left );
   
 #ifndef DIRECT_INPUT     /* write graph to to file */
@@ -232,19 +235,19 @@ void random_graph( uint num_verts, uint num_edges ) {
       outfile = fopen( ofname, "w" );
     else
       outfile = stdout;
-	fprintf( outfile, "c random_graph: %u vertices, %u edges, seed = %d",
+	fprintf( outfile, "c random_graph: %zu vertices, %zu edges, seed = %d",
              num_verts, edges_left, seed );
   time_t raw_time = time(NULL);
   struct tm * current_time = gmtime(&raw_time);
   fprintf( outfile, ", %s", asctime(current_time));
-	fprintf( outfile, "g %u %u\n", num_verts, edges_left );
+	fprintf( outfile, "g %zu %zu\n", num_verts, edges_left );
 #else  /* generate an empty graph with appropriate preamble internally */
     init_graph( num_verts, edges_left );
 #endif
 
 #ifdef DEBUG
-    printf( "start initialization, num_verts = %u,"
-            " num_edges = %u, edges_left = %u\n",
+    printf( "start initialization, num_verts = %zu,"
+            " num_edges = %zu, edges_left = %zu\n",
             num_verts, num_edges, edges_left );
 #endif
 
@@ -279,7 +282,7 @@ void random_graph( uint num_verts, uint num_edges ) {
            expected_collisions, expected_duplicates, expected_false_positives );
 
 #ifdef DEBUG
-    printf( "initialization completed, edges_left = %u,"
+    printf( "initialization completed, edges_left = %zu,"
             " char_size = %lu, bytes_per_edge = %lu, bits_per_edge = %lu\n",
             edges_left, bytes_per_edge, bits_per_edge );
 #endif
@@ -290,17 +293,17 @@ void random_graph( uint num_verts, uint num_edges ) {
      */
     while ( edges_left > 0 ) {
 #ifdef DEBUG
-      printf( "new edge? edges_left = %u\n", edges_left );
+      printf( "new edge? edges_left = %zu\n", edges_left );
 #endif
-      uint v_one = (uint) genrand_int32() % num_verts + 1;
-      uint v_two = (uint) genrand_int32() % num_verts + 1;
+      vertex v_one = (vertex) genrand_int32() % num_verts + 1;
+      vertex v_two = (vertex) genrand_int32() % num_verts + 1;
       if ( v_one == v_two ) continue;
-      long weight = genrand_int31() % max_weight;
+      edge_weight weight = (edge_weight) (genrand_int32() % max_weight);
       bool success = write_edge( v_one, v_two, weight, false );
       if ( success ) {
         edges_left--;
 #ifdef DEBUG
-        printf( " success, edges_left = %u\n", edges_left );
+        printf( " success, edges_left = %zu\n", edges_left );
 #endif
       }
       else {
@@ -336,9 +339,9 @@ void random_graph( uint num_verts, uint num_edges ) {
    Add an edge if its hash value does not
    collide with a previously added edge;
  */
-bool write_edge( uint v_one, uint v_two, int weight, bool force ) {
+bool write_edge( vertex v_one, vertex v_two, edge_weight weight, bool force ) {
 #ifdef DEBUG
-  printf( "-> write_edge: %u, %u, %d, %d\n", v_one, v_two, weight, force );
+  printf( "-> write_edge: %zu, %zu, %d, %d\n", v_one, v_two, weight, force );
 #endif
   assert( v_one != v_two );
   tick_if_needed();
@@ -359,14 +362,13 @@ bool write_edge( uint v_one, uint v_two, int weight, bool force ) {
   /* check for collision (and forcing) */
   unsigned char bit = 1 << bit_position; 
   if ( ( edge_bit_vector[ byte_position ] & bit )
-       && ! force )
-    {
+       && ! force ) {
 #ifdef DEBUG
       printf( "<- write_edge: collision, byte = %d, bit = %d\n",
               byte_position, bit_position );
 #endif
       return false;
-    }
+  }
   /* Mark the bit in the bit vector and add the edge */
   edge_bit_vector[ byte_position ] |= bit;
   actual_number_of_edges++;
@@ -374,7 +376,7 @@ bool write_edge( uint v_one, uint v_two, int weight, bool force ) {
   if ( v_one > v_two ) SWAP( v_one, v_two )
 
 #ifndef DIRECT_INPUT
-  fprintf( outfile, "e %u %u %u\n", v_one, v_two, weight );
+  fprintf( outfile, "e %zu %zu "EDGE_WEIGHT_FORMAT"\n", v_one, v_two, weight );
 #else
   add_edge( v_one, v_two, weight );
 #endif
@@ -385,12 +387,12 @@ bool write_edge( uint v_one, uint v_two, int weight, bool force ) {
   return true;
 }
 
-void create_initial_tree( uint num_vertices ) {
+void create_initial_tree( size_t num_vertices ) {
   // attach each vertex in turn to a random predecessor and choose a random
   // weight for the corresponding edge.
-  for ( uint v = 2; v <= num_vertices; v++ ) {
-    uint w = (genrand_int32() % (v - 1)) + 1;
-    long weight = genrand_int31() % max_weight;
+  for ( vertex v = 2; v <= num_vertices; v++ ) {
+    vertex w = (genrand_int32() % (v - 1)) + 1;
+    edge_weight weight = (edge_weight) (genrand_int31() % max_weight);
     write_edge( v, w, weight, true );
   }
 }
@@ -438,4 +440,4 @@ unsigned long polynomial_hash( const char * start_ptr,
   return hash_value % range_size;
 }
 
-/*  [Last modified: 2021 04 27 at 13:10:12 GMT] */
+/*  [Last modified: 2021 04 27 at 20:34:31 GMT] */

@@ -31,9 +31,9 @@
 static void permute_edges( GRAPH * g ) {
   EDGE * temp = (EDGE *) malloc( sizeof(EDGE) );
   /** @todo Edge array should probably be indexed starting at 0  */
-  for ( unsigned int i = g->num_edges; i > 1; i-- ) {
+  for ( edge i = g->num_edges; i > 1; i-- ) {
     /* swap A[i] with a random element among A[1],...,A[i] */
-    unsigned int j = genrand_int32() % i + 1;
+    edge j = genrand_int32() % i + 1;
     if ( j < i ) {
       * temp = g->edge_array[i];
       g->edge_array[i] = g->edge_array[j];
@@ -64,4 +64,4 @@ int main( int argc, char * argv[] ) {
   delete( g );
 }
 
-/*  [Last modified: 2010 08 10 at 00:14:41 GMT] */
+/*  [Last modified: 2021 04 27 at 19:34:49 GMT] */

@@ -72,9 +72,6 @@ static void tick_if_needed( void ) {
 
 #endif
 
-/** a vertex has a number that is used as an index into an array */
-typedef unsigned int vertex;
-
 typedef struct point {
   int x;
   int y;
@@ -242,7 +239,7 @@ static void permute_squares( void );
  * file if not.
  * @return true if the graph is connected
  */
-bool geometric_graph( uint num_verts, uint num_edges ) {
+bool geometric_graph( size_t num_verts, size_t num_edges ) {
 
   init_geometric_graph( num_verts ); /* sets largest_vertex_number */
 
@@ -264,15 +261,15 @@ bool geometric_graph( uint num_verts, uint num_edges ) {
     type_string = "geo_wrap";
     wrap_around_string = " with wraparound";
   }
-  fprintf( outfile, "c random geometric graph%s: %u vertices, %u (desired) edges,"
+  fprintf( outfile, "c random geometric graph%s: %zu vertices, %zu (desired) edges,"
              " seed = %d\n",
            wrap_around_string, num_verts, num_edges, seed );
-  fprintf(outfile, "c created by 'nextgen %s %u %u %d'",
+  fprintf(outfile, "c created by 'nextgen %s %zu %zu %d'",
           type_string, num_verts, num_edges, seed );
   time_t raw_time = time(NULL);
   struct tm * current_time = gmtime(&raw_time);
   fprintf( outfile, ", %s", asctime(current_time));
-  fprintf( outfile, "g %u %u\n", largest_vertex_number, num_edges );
+  fprintf( outfile, "g %zu %zu\n", largest_vertex_number, num_edges );
   /**
    * @todo create a mechanism for adding comments to a graph
    */
@@ -283,18 +280,18 @@ bool geometric_graph( uint num_verts, uint num_edges ) {
   fprintf( stderr, "Done putting vertices\n" );
   make_sets( num_verts );
   add_all_edges();
-  uint components = get_number_of_sets();
+  size_t components = get_number_of_sets();
   fprintf( stderr, "\n");
-  fprintf( stderr, "- Number of regular edges = %u\n", actual_number_of_edges );
-  fprintf( stderr, "- Number of components before extra edges = %u\n", components );
+  fprintf( stderr, "- Number of regular edges = %zu\n", actual_number_of_edges );
+  fprintf( stderr, "- Number of components before extra edges = %zu\n", components );
 
   add_extra_edges();
 
   components = get_number_of_sets();
   fprintf(stderr, "\n");
-  fprintf( stderr, "- Number of edges after extra edges = %u\n",
+  fprintf( stderr, "- Number of edges after extra edges = %zu\n",
           actual_number_of_edges );
-  fprintf( stderr, "- Number of components after extra edges  = %u\n", components );
+  fprintf( stderr, "- Number of components after extra edges  = %zu\n", components );
 
   fprintf( stderr, "Done adding edges\n" );
   delete_sets();
@@ -379,7 +376,7 @@ static void put_vertices( void ) {
     vertex_coordinates[i].y = genrand_int32() % INT_MAX;
 
 #ifndef DIRECT_INPUT
-    fprintf( outfile, "n %u %d %d\n",
+    fprintf( outfile, "n "VERTEX_FORMAT" %d %d\n",
              i, vertex_coordinates[i].x, vertex_coordinates[i].y );
 #endif
 
@@ -412,13 +409,14 @@ static void put_vertices( void ) {
  * graph will be used (directly fed into an algorithm or printed to a file).
  * Also updates the disjoint sets appropriately.
  */
-static void add_an_edge( vertex v1, vertex v2, uint weight ) {
+static void add_an_edge( vertex v1, vertex v2, edge_weight weight ) {
   tick_if_needed();
   if ( ! up_and_left( v1, v2 ) ) SWAP( v1, v2 );
 #ifdef DIRECT_INPUT
   add_edge( v1, v2, weight );
 #else
-  fprintf( outfile, "e %u %u %u\n", v1, v2, weight );
+  fprintf(outfile, "e "VERTEX_FORMAT" "VERTEX_FORMAT" "EDGE_WEIGHT_FORMAT"\n",
+          v1, v2, weight);
 #endif
   actual_number_of_edges++;
   set_union( v1, v2 );
@@ -520,7 +518,7 @@ static void add_edges_in_square( uint square_index ) {
         uint v_j = square.vertex_list[j];
         POINT p_i = vertex_coordinates[v_i];
         POINT p_j = vertex_coordinates[v_j];
-        uint weight = distance( p_i, p_j );
+        edge_weight weight = distance( p_i, p_j );
         add_an_edge( v_i, v_j, weight );
       }
   }
@@ -539,7 +537,7 @@ static void add_edges_between_squares( uint square_one_index,
         uint v_j = square_two.vertex_list[j];
         POINT p_i = vertex_coordinates[v_i];
         POINT p_j = vertex_coordinates[v_j];
-        uint weight = distance( p_i, p_j );
+        edge_weight weight = distance( p_i, p_j );
         tick_if_needed();
         if ( weight <= radius ) {
           add_an_edge( v_i, v_j, weight );
@@ -573,7 +571,7 @@ static void add_extra_edges( void ) {
     vertex v2 = grid_squares[i].closest_unconnected_v2;
     POINT p1 = vertex_coordinates[v1];
     POINT p2 = vertex_coordinates[v2];
-    uint weight = distance( p1, p2 );
+    edge_weight weight = distance( p1, p2 );
     add_an_edge( v1, v2, weight );
   }
 }
@@ -659,4 +657,4 @@ static void delete_sets( void ) {
   free( ufset );
 }
 
-/*  [Last modified: 2021 03 26 at 19:46:38 GMT] */
+/*  [Last modified: 2021 04 27 at 20:46:42 GMT] */

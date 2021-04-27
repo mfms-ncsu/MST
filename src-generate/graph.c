@@ -60,7 +60,7 @@ void delete(GRAPH * g )
  * Here's where we fix the code to store each edge once.
  */
 
-void add_edge(GRAPH * g, vertex v_one, vertex v_two, edge_weight wt )
+void add_edge(GRAPH * g, vertex v_one, vertex v_two, edge_weight wt)
 {
     vertex u = v_one < v_two ? v_one : v_two, v = v_one > v_two ? v_one : v_two;
     edge new_edge = ++ g->num_edges;
@@ -86,25 +86,28 @@ void add_edge(GRAPH * g, vertex v_one, vertex v_two, edge_weight wt )
 /**
  * reads a graph from a .gph file -- code for this is already in each of the
  * algorithm implementations
+ *
+ * @todo consolidate everything to use the graph module
+ * @todo read and save comments and then write them as well
  */
 GRAPH * read_graph( FILE * input_file ) {
   /**
    * @todo fix this so it pays attention to and stores comments before the g
    * part;
    */
-  vertex n = 0;
-  edge m = 0;
+  size_t n = 0;
+  size_t m = 0;
 
   char line[STRING_LENGTH];
   /* Scan through comments to get to the "g n m" line; here any string
      that does not begin with 'g' is treated as a comment, i.e., no error
      checking */
-  while (	fgets(line, sizeof(line), input_file) ) {
+  while ( fgets(line, sizeof(line), input_file) ) {
 #if defined(DEBUG)
     printf( "reading input, line = %s\n", line );
 #endif
     if ( line[0] == 'g' ) {
-      sscanf(line, "g %u %u", &n, &m);
+      sscanf(line, "g %zu %zu", &n, &m);
       break;
     }
   }
@@ -119,14 +122,14 @@ GRAPH * read_graph( FILE * input_file ) {
     if ( line[0] == 'e' ) {
       vertex v_one, v_two;
       edge_weight wt;
-      sscanf( line, "e %u %u %u", &v_one, &v_two, &wt );
+      sscanf( line, "e "VERTEX_FORMAT" "VERTEX_FORMAT" "EDGE_WEIGHT_FORMAT, &v_one, &v_two, &wt );
       add_edge( g, v_one, v_two , wt );
     }
     else if ( line[0] == 'n' ) {
       vertex id;
       unsigned int x;
       unsigned int y;
-      sscanf( line, "n %u %u %u", &id, &x, &y );
+      sscanf( line, "n "VERTEX_FORMAT" %u %u", &id, &x, &y );
       g->vertex_array[id].x_coord = x;
       g->vertex_array[id].y_coord = y;
     }
@@ -137,19 +140,19 @@ GRAPH * read_graph( FILE * input_file ) {
 // write a graph to a file in .gph format
 void write_graph( FILE * fp, GRAPH * g)
 {
-  fprintf( fp, "g %u %u\n", g->num_verts, g->num_edges);
+  fprintf( fp, "g %zu %zu\n", g->num_verts, g->num_edges);
   for ( vertex v = 1; v <= g->num_verts; v++ ) {
     if ( g->vertex_array[v].x_coord >= 0 ) {
-      fprintf( fp, "n %u %d %d\n",
+      fprintf( fp, "n "VERTEX_FORMAT" %d %d\n",
                v, g->vertex_array[v].x_coord, g->vertex_array[v].y_coord );
     }
   }
   for ( edge e = 1; e <= g->num_edges; e++ ) {
-    fprintf(fp, "e %u %u %u\n",
+    fprintf(fp, "e "VERTEX_FORMAT" "VERTEX_FORMAT" "EDGE_WEIGHT_FORMAT"\n",
             g->edge_array[e].vertex_one,
             g->edge_array[e].vertex_two,
             g->edge_array[e].weight );
   }
 }
 
-/*  [Last modified: 2015 05 15 at 01:08:48 GMT] */
+/*  [Last modified: 2021 04 27 at 21:12:38 GMT] */

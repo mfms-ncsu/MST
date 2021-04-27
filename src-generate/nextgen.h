@@ -7,13 +7,26 @@
 #ifndef __NEXTGEN_H
 #define __NEXTGEN_H
 
+/**
+ * @todo the following also appear in graph.h; eventually both
+ * random_graph.c and geometric.c should use those definitions
+ */
+
+typedef size_t vertex;
+typedef size_t edge;
+#define VERTEX_FORMAT "%zu"
+#define EDGE_FORMAT "%zu"
+typedef long edge_weight;
+#define MAX_EDGE_WEIGHT LONG_MAX
+#define EDGE_WEIGHT_FORMAT "%ld"
+
 /** Name of output file: records information about algorithm run if random
     graph is fed directly to an algorithm - DIRECT_INPUT - or stores the
     graph in a simple format */
 extern char * ofname;
 
 /** actual number of edges (in case this is a geometric graph) */
-extern uint actual_number_of_edges;
+extern size_t actual_number_of_edges;
 
 /** Used only to print a comment at the top of the file for a randomly
     generated graph */
@@ -30,7 +43,7 @@ extern FILE * outfile;
  * @param num_verts number of vertices
  * @param num_edges approximate number of edges (no guarantee) 
  */
-void random_graph( uint num_verts, uint num_edges );
+void random_graph( size_t num_verts, size_t num_edges );
 
 /**
  * @brief Generates a randomly generated geometric graph; the graph is
@@ -39,14 +52,14 @@ void random_graph( uint num_verts, uint num_edges );
  * @param num_edges approximate number of edges (no guarantee) 
  * @return true if the graph is connected
  */
-bool geometric_graph( uint num_verts, uint num_edges );
+bool geometric_graph( size_t num_verts, size_t num_edges );
 
 /**
  * @brief initialize the memory needed for Boruvka's algorithm.
  * @param n Number of vertices.
  * @param m Number of edges.
  */
-void init_graph( uint n, uint m );
+void init_graph( size_t n, size_t m );
 
 /**
  *	@brief Adds an edge to the graph
@@ -54,7 +67,7 @@ void init_graph( uint n, uint m );
  *	@param v_two the vertex at one end
  *	@param weight The weight of the edge
  */
-void add_edge( uint v_one, uint v_two, uint weight );
+void add_edge( vertex v_one, vertex v_two, edge_weight weight );
 
 /**
  * @brief Runs the appropriate MST algorithm; each algorithm provides a
@@ -68,4 +81,4 @@ double start_mst( void );
 
 #endif /* __NEXTGEN_H */
 
-/*  [Last modified: 2010 08 05 at 16:21:51 GMT] */
+/*  [Last modified: 2021 04 27 at 20:40:55 GMT] */

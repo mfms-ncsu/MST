@@ -31,8 +31,8 @@ usage() {
     echo " STARTING_SEED is the random seed of the first (attempted) instance"
     echo "               remaining seeds are consecutive integers after that"
     echo " MAX_WEIGHT (optional) is the desired maximum edge weight"
-    echo "            -1 means that the sum of n-1 edges (n = NODES)"
-    echo "            will not exceed the maximum 32 bit integer"
+    echo "            -1 or -2 means that the sum of n-1 edges (n = NODES)"
+    echo "            will not exceed the maximum 32 or 64 bit integer, respectively"
     echo "*** Individual graph generation may fail if a geometric graph is not connected;"
     echo "    in that case, there is an appropriate error message."
     echo "    The script keeps trying until enough graphs are generated or it decides to give up."
@@ -69,6 +69,9 @@ if [ $# -ne 0 ]; then
     if [ $max_weight = '-1' ]; then
         max_weight=`echo "$MAX_32_BIT / ($num_nodes-1)" | bc`
         weight_string="32bt"
+    elif [ $max_weight = '-2' ]; then
+        max_weight=`echo "$MAX_64_BIT / ($num_nodes-1)" | bc`
+        weight_string="64bt"
     elif [ $max_weight -lt 0 ]; then
         echo "bad maximum weight $max_weight"
         usage "./generate.sh"
@@ -144,4 +147,4 @@ done
 
 echo "### Created $num_instances instances in $attempts attempts ###"
 
-#  [Last modified: 2021 04 27 at 16:04:36 GMT]
+#  [Last modified: 2021 04 27 at 21:01:04 GMT]

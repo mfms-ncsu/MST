@@ -19,9 +19,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-typedef unsigned int vertex;
-typedef unsigned int edge;
-typedef unsigned int edge_weight;
+typedef size_t vertex;
+typedef size_t edge;
+#define VERTEX_FORMAT "%zu"
+#define EDGE_FORMAT "%zu"
+
+typedef long edge_weight;
+#define MAX_EDGE_WEIGHT LONG_MAX
+#define EDGE_WEIGHT_FORMAT "%ld"
 
 /**
  * an edge has two vertices and a weight; by convention, vertex_one will
@@ -54,35 +59,46 @@ typedef struct vertex_struct {
  * files give a special meaning to a 0.
  */
 typedef struct graph_struct {
-  vertex num_verts;
-  edge num_edges;
-  edge capacity;
+  size_t num_verts;
+  size_t num_edges;
+  size_t capacity;
   VERTEX * vertex_array;
   EDGE * edge_array;
 } GRAPH;
 
 /* functions to implement (in graph.c, except for the macro) */
 
-/* allocate all data structures */
+/**
+ * allocates all data structures
+ */
 GRAPH * new_graph( vertex n, edge m ); // n,m = # vertices, edges
 
-   // free all data structures
+/**
+ * frees all data structures
+ */
 void delete( GRAPH * g );
 
-void add_edge(GRAPH * g, vertex v_one, vertex v_two, edge_weight wt );
+/**
+ * adds an edge
+ */
+void add_edge(GRAPH * g, vertex v_one, vertex v_two, edge_weight wt);
 
 /* #define INCIDENT_EDGE( v, i ) // to retrieve the i-th incident edge of v */
 
-/*    // read a graph from a .gph file (code for this is already in kruskal.c or */
-/*    // any of the other algorithm implementations */
+/**
+ * @return a pointer to a graph corresponding to the gph formatted
+ * file in file stream fp
+ */
 GRAPH * read_graph( FILE * fp );
 
-   // write a graph to a file in .gph format
+/**
+ * writes graph g to file steam fp in .gph format
+ */
 void write_graph( FILE * fp, GRAPH * g );
 
-   // the FILE * arguments to the last to functions make it possible to use
-   // stdin or stdout in place of files for initial testing
-
+/**
+ * sorts edges of g lexicographically
+ */
 void sort_edges( GRAPH * g );
 
 /**
@@ -97,4 +113,4 @@ void sort_edges( GRAPH * g );
 
 #endif
 
-/*  [Last modified: 2015 05 14 at 20:42:22 GMT] */
+/*  [Last modified: 2021 04 27 at 20:51:18 GMT] */
