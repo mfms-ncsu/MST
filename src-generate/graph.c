@@ -127,9 +127,10 @@ GRAPH * read_graph( FILE * input_file ) {
     }
     else if ( line[0] == 'n' ) {
       vertex id;
-      unsigned int x;
-      unsigned int y;
-      sscanf( line, "n "VERTEX_FORMAT" %u %u", &id, &x, &y );
+      edge_weight x;
+      edge_weight y;
+      sscanf( line, "n "VERTEX_FORMAT" "EDGE_WEIGHT_FORMAT" "EDGE_WEIGHT_FORMAT,
+              &id, &x, &y );
       g->vertex_array[id].x_coord = x;
       g->vertex_array[id].y_coord = y;
     }
@@ -143,7 +144,7 @@ void write_graph( FILE * fp, GRAPH * g)
   fprintf( fp, "g %zu %zu\n", g->num_verts, g->num_edges);
   for ( vertex v = 1; v <= g->num_verts; v++ ) {
     if ( g->vertex_array[v].x_coord >= 0 ) {
-      fprintf( fp, "n "VERTEX_FORMAT" %d %d\n",
+      fprintf( fp, "n "VERTEX_FORMAT" "EDGE_WEIGHT_FORMAT" "EDGE_WEIGHT_FORMAT" \n",
                v, g->vertex_array[v].x_coord, g->vertex_array[v].y_coord );
     }
   }
@@ -155,4 +156,4 @@ void write_graph( FILE * fp, GRAPH * g)
   }
 }
 
-/*  [Last modified: 2021 04 27 at 21:12:38 GMT] */
+/*  [Last modified: 2021 04 29 at 18:52:08 GMT] */

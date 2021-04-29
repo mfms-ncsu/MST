@@ -109,7 +109,17 @@ static uint distance( POINT p1, POINT p2 ) {
           x_diff / (double) INT_MAX,
           y_diff / (double) INT_MAX );
 #endif
-  return MAX( x_diff, y_diff);
+  return MAX(x_diff, y_diff);
+}
+
+/**
+ * @return the Euclidean distance between the points, to be used to
+ * compute edge weights
+ */
+static double euclidian_distance(POINT p1, POINT p2) {
+    double xdiff = p1.x - p2.x;
+    double ydiff = p1.y - p2.y;
+    return sqrt(xdiff * xdiff + ydiff * ydiff);
 }
 
 /** Creates n disjoint sets numbered 1, ... ,n */
@@ -518,7 +528,7 @@ static void add_edges_in_square( uint square_index ) {
         uint v_j = square.vertex_list[j];
         POINT p_i = vertex_coordinates[v_i];
         POINT p_j = vertex_coordinates[v_j];
-        edge_weight weight = distance( p_i, p_j );
+        edge_weight weight = (edge_weight) round(euclidian_distance(p_i, p_j));
         add_an_edge( v_i, v_j, weight );
       }
   }
@@ -537,18 +547,19 @@ static void add_edges_between_squares( uint square_one_index,
         uint v_j = square_two.vertex_list[j];
         POINT p_i = vertex_coordinates[v_i];
         POINT p_j = vertex_coordinates[v_j];
-        edge_weight weight = distance( p_i, p_j );
         tick_if_needed();
-        if ( weight <= radius ) {
-          add_an_edge( v_i, v_j, weight );
+        uint inf_norm = distance(p_i, p_j);
+        if ( inf_norm <= radius ) {
+            edge_weight weight = (edge_weight) round(euclidian_distance(p_i, p_j));
+            add_an_edge(v_i, v_j, weight);
         } // end, if weight <= radius
         else if ( //is_unconnected_direction &&
-                  weight < 
+                  inf_norm < 
                   grid_squares[square_one_index]
                   .closest_unconnected_distance ) {
           // here we need to modify data in the actual square
           grid_squares[square_one_index].closest_unconnected_distance
-            = weight;
+            = inf_norm;
           grid_squares[square_one_index].closest_unconnected_v1
             = v_i;
           grid_squares[square_one_index].closest_unconnected_v2
@@ -558,22 +569,23 @@ static void add_edges_between_squares( uint square_one_index,
   }
 }
 
+/**
+ * traverses grid squares in random order until everthing is connected using
+ * closest unconnected edges
+ */
 static void add_extra_edges( void ) {
-  /* traverse grid squares in random order until everthing is connected using
-   * closest unconnected edges
-   */
-  permute_squares();
-  fprintf( stderr, "Done permuting squares\n");
-  for ( uint i = 0; i < number_of_squares; i++ ) {
-    if ( get_number_of_sets() == 1 ) break;
-    if ( grid_squares[i].closest_unconnected_distance == INT_MAX ) continue;
-    vertex v1 = grid_squares[i].closest_unconnected_v1;
-    vertex v2 = grid_squares[i].closest_unconnected_v2;
-    POINT p1 = vertex_coordinates[v1];
-    POINT p2 = vertex_coordinates[v2];
-    edge_weight weight = distance( p1, p2 );
-    add_an_edge( v1, v2, weight );
-  }
+    permute_squares();
+    fprintf( stderr, "Done permuting squares\n");
+    for ( uint i = 0; i < number_of_squares; i++ ) {
+        if ( get_number_of_sets() == 1 ) break;
+        if ( grid_squares[i].closest_unconnected_distance == INT_MAX ) continue;
+        vertex v1 = grid_squares[i].closest_unconnected_v1;
+        vertex v2 = grid_squares[i].closest_unconnected_v2;
+        POINT p1 = vertex_coordinates[v1];
+        POINT p2 = vertex_coordinates[v2];
+        edge_weight weight = (edge_weight) round(euclidian_distance(p1, p2));
+        add_an_edge(v1, v2, weight);
+    }
 }
 
 static void permute_squares( void ) {
@@ -657,4 +669,4 @@ static void delete_sets( void ) {
   free( ufset );
 }
 
-/*  [Last modified: 2021 04 27 at 20:46:42 GMT] */
+/*  [Last modified: 2021 04 29 at 19:09:26 GMT] */

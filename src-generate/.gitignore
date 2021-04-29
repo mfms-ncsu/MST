@@ -1,0 +1,6 @@
+delauney-triangulation
+gph2cnf
+nextgen
+normalize-weights
+permute-edges
+test_graph.c

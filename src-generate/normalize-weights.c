@@ -27,11 +27,18 @@
  * @return original_value * normalization_factor; both original value and
  * result are integers and there's a random perturbation in case
  * normalization_factor >> 1
+ * return value will always be >= 1
  */
-static edge_weight normalize( edge_weight original_value, double normalization_factor ) {
-  double normalized_value = ((double) original_value + genrand_real2())
-      * normalization_factor;
-  return (edge_weight) ceil(normalized_value);
+static edge_weight normalize(edge_weight original_value, double normalization_factor) {
+    double normalized_value = original_value;
+    if ( normalization_factor <= 1 ) {
+        normalized_value = original_value * normalization_factor;
+    }
+    else {
+        normalized_value = ((double) original_value + genrand_real2())
+            * normalization_factor;
+    }
+    return (edge_weight) ceil(normalized_value);
 }
 
 /**
@@ -64,9 +71,9 @@ static void normalize_vertices( GRAPH * g, double normalization_factor ) {
         // animations, where they will be modified using the
         // gph2graphml.py script
         g->vertex_array[v].x_coord
-            = normalize( g->vertex_array[v].x_coord, normalization_factor ) % INT_MAX;
+            = normalize( g->vertex_array[v].x_coord, normalization_factor );
         g->vertex_array[v].y_coord
-            = normalize( g->vertex_array[v].y_coord, normalization_factor ) % INT_MAX;
+            = normalize( g->vertex_array[v].y_coord, normalization_factor );
     }
   }
 }
@@ -111,4 +118,4 @@ int main( int argc, char * argv[] ) {
   delete( g );
 }
 
-/*  [Last modified: 2021 04 27 at 21:25:28 GMT] */
+/*  [Last modified: 2021 04 29 at 19:20:08 GMT] */

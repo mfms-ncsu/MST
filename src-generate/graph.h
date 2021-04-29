@@ -48,8 +48,8 @@ typedef struct vertex_struct {
   edge * edge_array;
   // the following might be useful for geometric graphs; they are set to -1
   // initially to indicate their absence
-  int x_coord;
-  int y_coord;
+  edge_weight x_coord;
+  edge_weight y_coord;
 } VERTEX;
 
 /**
@@ -113,4 +113,4 @@ void sort_edges( GRAPH * g );
 
 #endif
 
-/*  [Last modified: 2021 04 27 at 20:51:18 GMT] */
+/*  [Last modified: 2021 04 29 at 18:48:29 GMT] */
