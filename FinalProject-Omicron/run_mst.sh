@@ -1,3 +1,5 @@
+#! /bin/bash
+
 ##############################
 ## Run Minimum Spanning Tree
 ##############################
@@ -23,3 +25,5 @@ else
     java -cp $class_path FredmanTarjan $2 $3
   fi
 fi
+
+#  [Last modified: 2021 05 25 at 19:43:34 GMT]

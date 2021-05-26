@@ -1,6 +1,6 @@
 /**
  * @file delauney-triangulation.c
- * @brief Creates a Delauney triangulation on a random set of points; edges
+ * @brief Creates a Delaunay triangulation on a random set of points; edges
  * are directed so as to form a dag.
  *
  * @author Tang Yu
@@ -120,7 +120,7 @@ void output_graph(const char * output_file_name)
   else {
     output_file = stdout;
   }
-  fprintf( output_file, "c Delauney triangulation: %d vertices, %d edges, seed = %lu",
+  fprintf( output_file, "c Delaunay triangulation: %d vertices, %d edges, seed = %lu",
            n, en, seed );
   time_t raw_time = time(NULL);
   struct tm * current_time = gmtime(&raw_time);
@@ -608,4 +608,4 @@ int main ( int argc, char * argv[] )
     return EXIT_SUCCESS;
 }
 
-/*  [Last modified: 2018 04 13 at 01:19:14 GMT] */
+/*  [Last modified: 2021 05 26 at 15:20:41 GMT] */

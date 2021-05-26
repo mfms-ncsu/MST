@@ -15,7 +15,7 @@ FLAGS = -std=c99 -g -Wall -W -pedantic
 # example, replace the ... with -DDEBUG
 DFLAGS =
 
-EXECUTABLES = nextgen permute-edges normalize-weights # delauney-triangulation
+EXECUTABLES = nextgen permute-edges normalize-weights triangulation
 
 all: $(EXECUTABLES)
 
@@ -31,8 +31,8 @@ permute-edges: permute-edges.o graph.o random.o
 normalize-weights: normalize-weights.o graph.o random.o
 	$(CC) normalize-weights.o graph.o random.o -lm -o normalize-weights
 
-delauney-triangulation: delauney-triangulation.o graph.o
-	$(CC) delauney-triangulation.o graph.o random.o -o delauney-triangulation
+triangulation: triangulation.o graph.o
+	$(CC) triangulation.o graph.o random.o -o triangulation
 
 graph.o: $(COMMON_HEADERS) graph.c
 
@@ -48,7 +48,7 @@ permute-edges.o: $(COMMON_HEADERS) permute-edges.c
 
 normalize-weights.o: $(COMMON_HEADERS) normalize-weights.c
 
-delauney-triangulation.o: $(COMMON_HEADERS) delauney-triangulation.c
+triangulation.o: $(COMMON_HEADERS) triangulation.c
 
 clean:
 	rm -f *.o $(EXECUTABLES)

@@ -1,3 +1,5 @@
+#! /bin/bash
+
 ##############################
 ## Compile Java Files
 ##############################
@@ -19,3 +21,5 @@ javac $source_path -cp $class_path -d $bin_path
 echo
 echo "Java File Compilation Complete"
 echo "Bin Path: ${bin_path}"
+
+#  [Last modified: 2021 05 25 at 19:43:08 GMT]

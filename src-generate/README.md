@@ -12,10 +12,13 @@ To generate these in .gph format, run, for the first three types,
    ./nextgen type n m seed file
 where type is random, geometric, or geo_bound, n and m, are number of vertices and edges, respectively, seed is an integer random seed, and file is the output file. The result is always connected. With random graphs the number of edges is exactly the desired number; with geometric and geo_bound, it is close for very large graphs, but may be less than desired for smaller ones.
 
-For the triangulations, run
+For the ***small*** triangulations, run
     ./random_delaunay.py
-The -h option will give you details.
-Note: the delauney-triangulation program is deprecated (not to mention misspelled).
+The -h option will give you details. Anything beyond 1000 nodes will take minutes and runtime appears to be quadratic.
+
+For larger ones, use
+```triangulation NUMBER_OF_NODES SEED [OUPUT_FILE]```
+not as many options (infinite face of duals), but runs in linear time and can generate a triangulation with 10,000,000 nodes in about a minute.
 
 Do 'make' to create the programs.
 

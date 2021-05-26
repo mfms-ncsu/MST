@@ -28,8 +28,7 @@ included java files and place them in the `java/bin/` directory. For this
 script to work properly, please run the script from the root directory of the
 project (the directory this README is in), as shown in the below command.
 
-```bash
-bash run_compile.sh
+```./run_compile.sh
 ```
 
 
@@ -42,14 +41,14 @@ priority queue. To work properly, this shell script must be run from the root
 directory of the project. Please follow the below schema when running this
 script.
 
-```bash
-bash run_mst.sh {pj, ft} {bin, fib, pair} {.gph input_file}
+```
+./run_mst.sh {pj, ft} {bin, fib, pair} {.gph input_file}
 ```
 
 Note that the script requires 3 arguments be passed in. The first argument
 specifies the minimum spanning tree algorithm used according to the below
 schema:
-  - "pj"    =>    Prim-Jarkin Algorithm
+  - "pj"    =>    Prim-Jarnik Algorithm
   - "ft"    =>    Fredman-Tarjan Algorithm
 The second specifies the heap data structure used as the priority queue in the
 chosen algorithm. The below schema indicates what inputs correspond to each
@@ -69,12 +68,12 @@ Standard Error. Both of these outputs can be supressed by redirecting them to
 output to Standard Error.
 
 Ex. Command
-```bash
-bash run_mst.sh pj fib dual_8_12-normalized.gph
+```
+./run_mst.sh pj fib dual_8_12-normalized.gph
 ```
 
 Expected Output
-```bash
+```
 Minimum Weight   30
 Runtime          0.1
 Comparisons      62

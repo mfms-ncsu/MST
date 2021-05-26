@@ -1,0 +1,3 @@
+- comparison count is awkward and also incorrect; should really have a Comparison class with a compare method and a method to retrieve the total number; this may slow things down by a (small) constant factor
+
+- need an option to generate an output file for verification purposes
