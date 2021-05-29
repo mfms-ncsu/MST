@@ -26,7 +26,8 @@ usage() {
     echo "$1 [ NUMBER_OF_INSTANCES ] TYPE NODES EDGES STARTING_SEED [ MAX_WEIGHT ]"
     echo " creates random graphs with the given number of nodes and edges"
     echo " NUMBER_OF_INSTANCES is the number of graphs created, an integer (=1 if absent)"
-    echo " TYPE is one of rn (random), gm (geometric), or gw (geometric with wraparound)"
+    echo " TYPE is one of:"
+    echo "  rn (random), gm (geometric), gw (geometric with wraparound), or dt (Delaunay triangulation)"
     echo " NODES and EDGES are number of nodes and edges, respectively"
     echo " STARTING_SEED is the random seed of the first (attempted) instance"
     echo "               remaining seeds are consecutive integers after that"
@@ -91,16 +92,28 @@ executable=$script_directory/nextgen
 normalize=$script_directory/normalize-weights
 
 # convert abbreviation for graph type into one that nextgen understands
-if [ $graph_type = "rn" ]; then
-    nextgen_type=random
-elif [ $graph_type = "gm" ]; then
-    nextgen_type=geometric
-elif [ $graph_type = "gw" ]; then
-    nextgen_type=geo_wrap
-else
-    echo "unknown graph type $graph_type"
-    exit 1
-fi
+case $graph_type in
+    rn | random)
+        gen_type=random
+        ;;
+    gm | geometric)
+        gen_type=geometric
+        ;;
+    gw | geo_wrap)
+        gen_type=geo_wrap
+        ;;
+    dt | delaunay | triangulation)
+        echo "Warning: number of edges ignored in Delaunay triangulation"
+        executable=triangulation
+        gen_type=""
+        num_edges=""
+        ;;
+    *)
+        echo "unknown graph type $graph_type"
+        usage $0
+        exit 1
+        ;;
+esac
 
 max_attempts=$((MAX_ATTEMPT_MULTIPLIER * $num_instances))
 if [ $max_attempts -lt $MIN_ATTEMPTS ]; then
@@ -114,7 +127,7 @@ until [[ $successful_attempts -ge $num_instances ]] || [[ $attempts -gt $max_att
     attempts=$((attempts + 1))
     edge_string=`echo $num_edges | awk '{printf "%06d",$1}'`
     seed_string=`echo $seed | awk '{printf "%02d",$1}'`
-    $executable $nextgen_type $num_nodes $num_edges $seed > $temp_file
+    $executable $gen_type $num_nodes $num_edges $seed > $temp_file
     success=$?
     if [ $success -gt 1 ]; then
         # nextgen returned a value that indicates no attempt is going to succeed
@@ -131,7 +144,7 @@ until [[ $successful_attempts -ge $num_instances ]] || [[ $attempts -gt $max_att
         if [ $graph_type = "random" ]; then
             mv $temp_file $out_file
         else
-            # geometric: need to fix number of edges and revise file name
+            # geometric or triangulation: need to fix number of edges and revise file name
             # count lines that begin with e followed by a space
             num_edges=`grep '^e[[:space:]]' $temp_file | wc | awk '{print $1}'`
             edge_string=`echo $num_edges | awk '{printf "%06d",$1}'`
@@ -147,4 +160,4 @@ done
 
 echo "### Created $num_instances instances in $attempts attempts ###"
 
-#  [Last modified: 2021 04 27 at 21:01:04 GMT]
+#  [Last modified: 2021 05 29 at 18:50:42 GMT]
