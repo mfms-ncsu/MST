@@ -411,7 +411,6 @@ int main ( int argc, char * argv[] )
 
     time_stamp("Reading input file.\n");
     FILE * input_file = fopen( input_file_name, "r");
-    deal_comment(input_file);
     GRAPH * G = read_graph(input_file);
     GRAPH * MST = new_graph(G->num_verts, G->num_verts - 1);
 
