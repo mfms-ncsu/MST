@@ -104,7 +104,7 @@ case $graph_type in
         ;;
     dt | delaunay | triangulation)
         echo "Warning: number of edges ignored in Delaunay triangulation"
-        executable=triangulation
+        executable=$script_directory/triangulation
         gen_type=""
         num_edges=""
         ;;
@@ -146,10 +146,12 @@ until [[ $successful_attempts -ge $num_instances ]] || [[ $attempts -gt $max_att
         else
             # geometric or triangulation: need to fix number of edges and revise file name
             # count lines that begin with e followed by a space
-            num_edges=`grep '^e[[:space:]]' $temp_file | wc | awk '{print $1}'`
-            edge_string=`echo $num_edges | awk '{printf "%06d",$1}'`
+            desired_num_edges=$num_edges
+            true_num_edges=`grep '^e[[:space:]]' $temp_file | wc | awk '{print $1}'`
+            edge_string=`echo $desired_num_edges | awk '{printf "%06d",$1}'`
             out_file=${graph_type}_${node_string}_${edge_string}_${weight_string}_${seed_string}.gph
-            sed "s/^g[[:space:]][0-9]*[[:space:]][0-9]*/g $num_nodes $num_edges/" $temp_file > $out_file
+            echo "c $num_nodes $true_num_edges $max_weight $seed" > $out_file
+            sed "s/^g[[:space:]][0-9]*[[:space:]][0-9]*/g $num_nodes $true_num_edges/" $temp_file >> $out_file
             rm $temp_file
         fi
         echo "successfully created graph in $out_file"
@@ -159,5 +161,3 @@ until [[ $successful_attempts -ge $num_instances ]] || [[ $attempts -gt $max_att
 done
 
 echo "### Created $num_instances instances in $attempts attempts ###"
-
-#  [Last modified: 2021 05 29 at 18:50:42 GMT]

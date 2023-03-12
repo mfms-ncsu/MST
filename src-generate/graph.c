@@ -155,5 +155,3 @@ void write_graph( FILE * fp, GRAPH * g)
             g->edge_array[e].weight );
   }
 }
-
-/*  [Last modified: 2021 04 29 at 18:52:08 GMT] */

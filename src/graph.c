@@ -129,6 +129,9 @@ void add_edge(GRAPH * g, vertex v_one, vertex v_two, edge_weight wt ) {
 #define MAX_LINE_LENGTH 512
 
 GRAPH * read_graph(FILE * fp) {
+#ifdef DEBUG
+    printf("-> read_graph");
+#endif
     vertex n, v_one, v_two;
     edge m;
     edge_weight wt;
@@ -166,6 +169,9 @@ GRAPH * read_graph(FILE * fp) {
             add_edge(g, v_one, v_two , wt);
         }
     }
+#ifdef DEBUG
+    write_graph(stdout, g);
+#endif
     return g;
 }
 
@@ -194,5 +200,3 @@ int main () {
     return 0;
 }
 #endif
-
-/*  [Last modified: 2021 04 03 at 13:33:11 GMT] */

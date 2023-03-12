@@ -8,7 +8,7 @@ OPTIONS = -std=c99 -Wall -W -pedantic
 LINKER = gcc
 EXECUTABLES = prim kruskal ct pprim ctrr boruvka vprim D_Triangulation
 
-DFLAGS = -g
+DFLAGS = 
 
 all: $(EXECUTABLES)
 

@@ -48,7 +48,7 @@ static edge_weight normalize(edge_weight original_value, double normalization_fa
 static edge_weight get_max_value( GRAPH * g ) {
   edge_weight current_max_value = 0;
   for ( size_t i = 1; i <= g->num_edges; i++ ) {
-    if ( g->edge_array[i].weight > (int) current_max_value )
+    if ( g->edge_array[i].weight > current_max_value )
       current_max_value = g->edge_array[i].weight;
   }
 

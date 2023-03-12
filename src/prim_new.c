@@ -57,7 +57,7 @@ edge_weight * val = NULL;
 static void print_heap( void ) {
   printf( " -- The heap:\n" );
   for ( size_t i = 1; i <= len; i++ ) {
-    printf("   %d %d\n", i, heap[i] );
+    printf("   %zu %zu %lld\n", i, heap[i], val[i] );
   }
 }
 #endif
@@ -113,12 +113,20 @@ void insert( vertex v ) {
  * and rearrange the heap as needed
  */
 vertex get_min() {
+#ifdef DEBUG
+  printf("-> get_min\n");
+  print_heap();
+#endif
     if ( len < 1 ) return 0;
     vertex min_vertex = heap[1];
     size_t parent = 1;
     size_t child = 2;
     vertex last = heap[len--];
     while ( child <= len ) {
+#ifdef DEBUG
+        printf("- loop, heap[%zu] = %zu, heap[%zu] = %zu\n",
+                 parent, heap[parent], child, heap[child]);
+#endif
         if ( child < len ) {
             num_comparisons++;
             // choose smaller child
@@ -139,6 +147,10 @@ vertex get_min() {
     // (current parent)
     heap[parent] = last;
     pos[last] = parent;
+#ifdef DEBUG
+  printf("<- get_min\n");
+  print_heap();
+#endif
     return min_vertex;
 }
 
@@ -183,9 +195,9 @@ long long prim(GRAPH * g, GRAPH * MST)
         }
         res += val[u];
         if (u != src) add_edge(MST, pre[u], u , val[u]);
-        for (edge j = 1; j <= g->vertex_array[u].num_incident_edges; j++) {
+        for (edge j = 1; j <= DEGREE(g, u); j++) {
             edge cur_edge = INCIDENT_EDGE(g, u, j);
-            vertex v = OTHER_END(g, cur_edge, u);
+            vertex v = OTHER_END(g, u, cur_edge);
             edge_weight weight = g->edge_array[cur_edge].weight;
 #ifdef DEBUG
             printf(" edge: [%d, %d, %d], pos = %d, val = %d\n",
@@ -264,7 +276,6 @@ int main ( int argc, char * argv[] )
     start_clock = clock();
 
     time_stamp("Reading input file.\n");
-    deal_comment(input_file);
     GRAPH * G = read_graph(input_file);
     GRAPH * MST = new_graph(G->num_verts, G->num_verts - 1);
 
@@ -308,5 +319,3 @@ int main ( int argc, char * argv[] )
 
     return EXIT_SUCCESS;
 }
-
-/*  [Last modified: 2021 04 03 at 13:13:57 GMT] */

@@ -439,5 +439,3 @@ unsigned long polynomial_hash( const char * start_ptr,
 #endif
   return hash_value % range_size;
 }
-
-/*  [Last modified: 2021 04 27 at 20:34:31 GMT] */

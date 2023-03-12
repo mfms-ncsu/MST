@@ -1,5 +1,14 @@
 These are programs and scripts for generating four different types of graphs originally used in minimum spanning tree experiments:
 
+**Suggestion:** Use the `generate.sh` wrapper script to generate graphs of all the available types.
+This guarantees a uniform approach. Each generated file has a standardized name
+and the correct information about number of edges on the `g` line.
+The first line always has the form
+```
+c NUM_NODES NUM_EDGES MAX_WEIGHT SEED
+```
+Programs can harvest this information if, for example, it turns out to be useful for creating csv compatible output.
+
 random - completely random
 
 geometric - vertices are random points in a unit square, edges are between vertices that are within distance d from each other, using the infinity norm: d(p_1,p_2) = max(|p_1.x - p_2.x|, |p_1.y - p_2.y|)

@@ -190,7 +190,7 @@ long long pprim(GRAPH * g, GRAPH * MST)
         for (edge j = 1; j <= g->vertex_array[u].num_incident_edges; j++)
         {
             edge cur_edge = INCIDENT_EDGE(g, u, j);
-            vertex v = OTHER_END(g, cur_edge, u);
+            vertex v = OTHER_END(g, u, cur_edge);
             edge_weight weight = g->edge_array[cur_edge].weight;
             if (!done[v])
             {

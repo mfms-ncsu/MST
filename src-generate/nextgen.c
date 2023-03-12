@@ -190,5 +190,3 @@ int main( int argc, char **argv ) {
 /*   printf("[%7.3f]  %s", */
 /*          (clock() - start_clock) / (double) CLOCKS_PER_SEC, message); */
 /* } */
-
-/*  [Last modified: 2021 04 27 at 20:48:50 GMT] */
