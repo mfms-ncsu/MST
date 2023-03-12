@@ -1,4 +1,4 @@
-#! /usr/bin/env python
+#! /usr/bin/env python3
 
 ## run-experiments.py -
 ## Runs experiments for graphs where the number of *edges* is doubled each
@@ -16,19 +16,19 @@
 ## $Id: run-experiments.py 298 2012-10-19 16:18:20Z mfms $
 
 def usage_message(program):
-    print "Usage %s type growth_rate vertices edges iterations trials_per_iteration" % (program)
-    print "  where"
-    print "      type is the type of graph (random, geometric, triangle, ...)"
-    print "      growth_rate is linear n_lg_lg_n, n_lg_n, n_sqrt_n, or n_squared,"
-    print "        the growth rate of edges in terms of vertices"
-    print "      vertices/edges are the initial number of vertices/edges"
-    print "      iterations is the number of times # of vertices is doubled"
-    print "      trials_per_iteration is the number of random trials per"
-    print "        iteration"
-    print "  output is in a file called mstdata-info,"
-    print "    where info is a variety of information about the run"
-    print "  also generates a file called host-date.profile,"
-    print "    that stores information about the host machine"
+    print("Usage %s type growth_rate vertices edges iterations trials_per_iteration" % (program))
+    print("  where")
+    print("      type is the type of graph (random, geometric, triangle, ...)")
+    print("      growth_rate is linear n_lg_lg_n, n_lg_n, n_sqrt_n, or n_squared,")
+    print("        the growth rate of edges in terms of vertices")
+    print("      vertices/edges are the initial number of vertices/edges")
+    print("      iterations is the number of times # of vertices is doubled")
+    print("      trials_per_iteration is the number of random trials per")
+    print("        iteration")
+    print("  output is in a file called mstdata-info,")
+    print("    where info is a variety of information about the run")
+    print("  also generates a file called host-date.profile,")
+    print("    that stores information about the host machine")
 
 src_directory = "../src"        # for finding compiler options
 
@@ -136,11 +136,11 @@ def run_all_algorithms( input_file_name, report_file ):
     for algorithm in algorithms:
         alg_args = " %s %s %s" % ( input_file_name, "/tmp/mst.gph", _report_file_name )
         command = algorithm + alg_args;
-        print "\n ***"
-        print " & run [%s] %s" % ( date_and_time(), command );
+        print("\n ***")
+        print(" & run [%s] %s" % ( date_and_time(), command ));
         failed = os.system( command );
         if failed:
-            print "[%s] ** error, command = %s" % ( date_and_time(), command );
+            print("[%s] ** error, command = %s" % ( date_and_time(), command ));
             report_file = open( _report_file_name, "a" );
             report_file.write( "%s,%s,%d,%d,,,%s,%d,** failed\n" % ( os.path.basename(algorithm), _graph_type, _vertices, _edges, date_and_time(), _seed ) );
             report_file.close()
@@ -157,11 +157,11 @@ def generate_graph_file():
         graph_gen_command = "../src/nextgen" + gen_args
     gen_command = graph_gen_command + " | ../src/permute-edges 1 \
                                         | ../src/normalize-weights " + str(_edges) + " 1 > " + graph_file_name
-    print " ***"
-    print " $ gen [%s] %s\n" % ( date_and_time(), gen_command );
+    print(" ***")
+    print(" $ gen [%s] %s\n" % ( date_and_time(), gen_command ));
     failed = os.system( gen_command );
     if failed:
-        print "[%s] ** error, command = %s\n" % ( date_and_time(), gen_command );
+        print("[%s] ** error, command = %s\n" % ( date_and_time(), gen_command ));
         report_file = open( _report_file_name, "a" );
 
         report_file.write( "-,%d,%d,,,%s,%s,** graph not generated\n" % ( _vertices, _edges, date_and_time(), _seed ) );
@@ -239,7 +239,7 @@ def main():
     if _graph_type != "triangle":
         growth_function = get_function( growth_rate );
         c = initial_edges / growth_function( initial_vertices );
-        print "m = c %s, with c = %e, at %e vertices, %e edges" % (growth_rate, c, initial_vertices, initial_edges);
+        print("m = c %s, with c = %e, at %e vertices, %e edges" % (growth_rate, c, initial_vertices, initial_edges));
     # Generate a list containing tuples of the form (vertices,edges)
     size_list = []
     if _graph_type == "triangle":
@@ -249,14 +249,14 @@ def main():
     edges = initial_edges
 
     for i in range( iterations ):
-        print 'vertices = %e, edges = %e' % (vertices, edges)
+        print('vertices = %e, edges = %e' % (vertices, edges))
         size_list.append( ( vertices, edges ) )
         edges *= 2;
         if _graph_type == "triangle":
             vertices = int(edges / 2.99)
         else:
             vertices = solve_for_n( growth_function, edges / c, vertices, int( edges / c ) + 1 ) # need the +1 for linear growth rate
-    print ""
+    print("")
 
     # Create an output file whose name is constructed as follows:
     #   mstdata-<growth_rate>-r<revision>+<host>
@@ -282,7 +282,7 @@ def main():
     # do all the work
     run_everything( size_list, trials, report_file )
         
-    print "Report is in file: " + _report_file_name
+    print("Report is in file: " + _report_file_name)
     report_file.close()
 
 main()
