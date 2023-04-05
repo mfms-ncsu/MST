@@ -387,7 +387,7 @@ static void lower_tangent(edge *r_cw_l, point *s, edge *l_ccw_r, point *u, edge 
     o_r = u;
     d_r = Other_point(r, u);
     finished = false;
-    while(!finished)
+    while( ! finished ) {
         if(Cross_product_3p(o_l, d_l, o_r) > 0.0)
         {
             l = Prev(l, d_l);
@@ -400,12 +400,14 @@ static void lower_tangent(edge *r_cw_l, point *s, edge *l_ccw_r, point *u, edge 
             o_r = d_r;
             d_r = Other_point(r, o_r);
         }
-        else
+        else {
             finished = true;
+        }
         *l_lower = l;
         *r_lower = r;
         *org_l_lower = o_l;
         *org_r_lower = o_r;
+    }
 }
 
 static void merge(edge *r_cw_l, point *s, edge *l_ccw_r, point *u, edge **l_tangent)
